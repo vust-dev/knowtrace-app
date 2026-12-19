@@ -481,6 +481,7 @@ class _NotePanelState extends State<NotePanel> {
             icon: const Icon(Icons.chevron_left),
           ),
           symbol: 'chevron.left',
+          compact: true,
         ),
         Flexible(
           child: Text('第 $page 页 · 共 $total 条', textAlign: TextAlign.center),
@@ -498,13 +499,22 @@ class _NotePanelState extends State<NotePanel> {
             icon: const Icon(Icons.chevron_right),
           ),
           symbol: 'chevron.right',
+          compact: true,
         ),
       ],
     );
     return Scaffold(
       // 仅汇总页分页。阅读页的可拖动面板展示当前文章的全部批注。
       bottomNavigationBar: widget.doc == null
-          ? SafeArea(top: false, child: pager)
+          ? SafeArea(
+              top: false,
+              child: ios
+                  ? Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: pager,
+                    )
+                  : pager,
+            )
           : null,
       backgroundColor: background,
       appBar: sheet

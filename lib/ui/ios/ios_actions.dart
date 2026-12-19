@@ -17,6 +17,7 @@ class IosGlassAction extends StatefulWidget {
     this.icon,
     this.primary = false,
     this.iconOnly = false,
+    this.compact = false,
     this.height = 44,
     this.width,
   });
@@ -25,6 +26,9 @@ class IosGlassAction extends StatefulWidget {
   final String? symbol;
   final Widget? icon;
   final bool primary, iconOnly;
+
+  /// 缩小图标与玻璃外观，外部点击区域保持原尺寸。
+  final bool compact;
   final double height;
   final double? width;
 
@@ -83,12 +87,14 @@ class _IosGlassActionState extends State<IosGlassAction> {
                   symbol,
                   widget.primary,
                   widget.iconOnly,
+                  widget.compact,
                 )),
                 viewType: 'knowtrace/reading-tools',
                 creationParamsCodec: const StandardMessageCodec(),
                 creationParams: {
                   'label': widget.label,
                   'iconOnly': widget.iconOnly,
+                  if (widget.compact) 'compact': true,
                   'primary': widget.primary,
                   'enabled': enabled,
                   'dark': dark,
@@ -115,7 +121,7 @@ class _IosGlassActionState extends State<IosGlassAction> {
             onPressed: widget.onPressed,
             child: IconTheme(
               data: IconThemeData(
-                size: 21,
+                size: widget.compact ? 16 : 21,
                 color: enabled
                     ? fg
                     : colors.onSurfaceVariant.withValues(alpha: .45),
@@ -156,6 +162,7 @@ Widget platformIcon(
   IconButton button, {
   String? symbol,
   bool destructive = false,
+  bool compact = false,
   int count = 0,
 }) {
   if (Theme.of(context).platform != TargetPlatform.iOS) return button;
@@ -183,6 +190,7 @@ Widget platformIcon(
           symbol: symbol,
           icon: icon is Badge ? icon.child : icon,
           iconOnly: true,
+          compact: compact,
           width: 44,
         );
   return Tooltip(

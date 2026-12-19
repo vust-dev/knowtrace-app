@@ -6,6 +6,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- iOS「我的批注」页的翻页按钮更小，与底部导航之间留出更多间距。点击范围保持不变，无法翻页时箭头显示为灰色。
+
 ## [0.1.0](https://github.com/vust-dev/knowtrace-app/releases/tag/v0.1.0) - 2026-12-20
 
 知迹 Android 首版支持在手机和平板上访问自托管的 KnowTrace 知识库。

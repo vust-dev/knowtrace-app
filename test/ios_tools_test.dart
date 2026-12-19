@@ -60,14 +60,26 @@ void main() {
       await tester.pumpAndSettle();
       final pager = find.byKey(const Key('notes-pager'));
       final bottom = tester.getBottomLeft(pager).dy;
-      expect(bottom, 512);
+      expect(bottom, platform == TargetPlatform.iOS ? 508 : 512);
+      if (platform == TargetPlatform.iOS) {
+        for (final label in ['上一页', '下一页']) {
+          expect(tester.getSize(find.byTooltip(label)), const Size.square(44));
+        }
+      }
       await tester.drag(find.byType(ListView), const Offset(0, -350));
       await tester.pumpAndSettle();
       expect(tester.getBottomLeft(pager).dy, bottom);
-      await tester.tap(find.byTooltip('下一页'));
+      final next = find.byTooltip('下一页');
+      await tester.tapAt(tester.getCenter(next) + const Offset(19, 0));
       await tester.pumpAndSettle();
       expect(find.text('第 2 页 · 共 21 条'), findsOneWidget);
       expect(tester.getBottomLeft(pager).dy, bottom);
+      await tester.tap(next);
+      await tester.pumpAndSettle();
+      expect(find.text('第 2 页 · 共 21 条'), findsOneWidget);
+      await tester.tap(find.byTooltip('上一页'));
+      await tester.pumpAndSettle();
+      expect(find.text('第 1 页 · 共 21 条'), findsOneWidget);
     });
   }
   testWidgets('原生按钮各自回传批注列表和全文输入操作', (tester) async {
