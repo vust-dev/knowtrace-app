@@ -1,0 +1,68 @@
+name: "🐛 问题反馈"
+description: 报告知迹移动端的崩溃、显示异常或其他功能问题。
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请先搜索已有 Issue，每次反馈一个问题。
+        **提交前请检查文字和截图，隐藏服务器地址、账号、密码、令牌、文章内容及私人批注。**
+  - type: input
+    id: app-version
+    attributes:
+      label: App 版本
+      description: 可在「关于知迹」中查看。若应用无法启动，可填写安装包文件名。
+      placeholder: "例如 0.1.0（构建号 1）"
+    validations:
+      required: true
+  - type: input
+    id: server-version
+    attributes:
+      label: 服务端版本
+      description: 可在「关于知迹」中查看，无法获取时可留空。
+      placeholder: "例如 0.2.0"
+  - type: input
+    id: device
+    attributes:
+      label: 设备型号
+      placeholder: "例如 Redmi K70、Pixel 8 模拟器或 iPhone 15"
+    validations:
+      required: true
+  - type: input
+    id: os-version
+    attributes:
+      label: 操作系统及版本
+      placeholder: "例如 Android 15、iOS 26 或 iPadOS 26"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 请说明从哪个页面开始、做了哪些操作。如果问题偶尔出现，请描述发生前的情况。
+      placeholder: |
+        1. 打开一篇文章
+        2. 滚动到文章中间
+        3. 将手机从竖屏转为横屏
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期结果
+      placeholder: 旋转屏幕后仍能看到刚才阅读的段落。
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际结果
+      description: 如果出现错误提示，请附上脱敏后的提示原文。
+      placeholder: 旋转屏幕后回到了文章开头。
+    validations:
+      required: true
+  - type: textarea
+    id: attachments
+    attributes:
+      label: 截图或录屏
+      description: 可将已遮盖敏感信息的截图或录屏拖到这里。

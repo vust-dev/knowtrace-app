@@ -1,0 +1,38 @@
+name: "💡 功能建议"
+description: 提出知迹移动端的新功能或使用体验改进建议。
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请先搜索已有 Issue，每次提出一个建议。
+        **请用虚构内容举例，隐藏文字和截图中的服务器地址、账号、密码、令牌、文章内容及私人批注。**
+  - type: textarea
+    id: scenario
+    attributes:
+      label: 使用场景
+      description: 你在什么情况下使用知迹？当时想完成什么任务？
+      placeholder: 例如，每周回顾阅读笔记时，我想集中整理最近写下的批注。
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: 遇到的问题
+      description: 现在需要怎样操作？哪一步最不方便？
+      placeholder: 例如，我需要逐条查看批注日期，才能找出本周的记录。
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 期望功能
+      description: 请描述希望怎样操作，以及操作后能看到什么结果。
+      placeholder: 例如，在「我的批注」中选择「最近 7 天」，只显示这段时间内创建的批注。
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: 参考示例
+      description: 可附上草图、脱敏截图或公开链接，并说明值得参考的细节。

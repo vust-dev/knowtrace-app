@@ -1,0 +1,175 @@
+name: Publish Android APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-android
+  cancel-in-progress: false
+
+env:
+  PUB_HOSTED_URL: https://pub.dev
+
+jobs:
+  build:
+    name: Check and sign Android release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      name: ${{ steps.version.outputs.name }}
+      checksum: ${{ steps.package.outputs.checksum }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Read version and check for an existing tag
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(yq -r '.version' pubspec.yaml)
+          if [[ ! "$version" =~ ^([0-9]+\.[0-9]+\.[0-9]+)\+[1-9][0-9]*$ ]]; then
+            echo "::error::Expected a stable version with a positive build number (e.g. 0.1.0+1)."
+            exit 1
+          fi
+          tag="v${BASH_REMATCH[1]}"
+          refs=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$tag" --jq '.[].ref')
+          if grep -Fxq "refs/tags/$tag" <<< "$refs"; then
+            echo "::error::Tag $tag already exists. Increment the version and build number in pubspec.yaml."
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "name=KnowTrace-$tag-android-arm64" >> "$GITHUB_OUTPUT"
+          echo "code=${version##*+}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version-file: .fvmrc
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter analyze --no-pub
+      - run: flutter test --no-pub
+
+      - name: Build and verify the signed ARM64 APK
+        id: package
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          NAME: ${{ steps.version.outputs.name }}
+          VERSION_CODE: ${{ steps.version.outputs.code }}
+        run: |
+          set -euo pipefail
+          for key in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [[ -z "${!key:-}" ]]; then
+              echo "::error::Missing signing secret: $key"
+              exit 1
+            fi
+          done
+          umask 077
+          export ANDROID_KEYSTORE_PATH
+          ANDROID_KEYSTORE_PATH=$(mktemp "$RUNNER_TEMP/knowtrace-XXXXXXXX")
+          trap 'rm -f -- "$ANDROID_KEYSTORE_PATH"' EXIT
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$ANDROID_KEYSTORE_PATH"
+          unset ANDROID_KEYSTORE_BASE64
+          expected=$(keytool -exportcert -keystore "$ANDROID_KEYSTORE_PATH" \
+            -storepass:env ANDROID_KEYSTORE_PASSWORD -alias "$ANDROID_KEY_ALIAS" | sha256sum | cut -d' ' -f1)
+
+          # Split out other native libraries without adding the ARM64 version code offset.
+          flutter build apk --release --no-pub --target-platform=android-arm64 \
+            --split-per-abi --android-project-arg=force-version-code-ignoring-abi=true
+          apk=build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+          signer=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)
+          if [[ ! -x "$signer" ]]; then
+            echo "::error::Android SDK apksigner was not found."
+            exit 1
+          fi
+          echo "Verifying APK with $signer"
+          if ! certs=$("$signer" verify --print-certs "$apk"); then
+            echo "::error::APK signature verification failed."
+            exit 1
+          fi
+          if [[ "$certs" == *"CN=Android Debug"* ]]; then
+            echo "::error::Refusing to publish an APK signed with an Android debug certificate."
+            exit 1
+          fi
+
+          # Build Tools 37 reports "V2 Signer:" instead of "Signer #1".
+          # Only accept signer certificates, never source stamps or public key digests.
+          actual=$(awk '
+            /^(Signer #[0-9]+|V[0-9]+([.][0-9]+)? Signer:) certificate SHA-256 digest:/ {
+              sub(/\r$/, "")
+              print tolower($NF)
+            }
+          ' <<< "$certs" | sort -u)
+          if [[ ! "$actual" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "::error::Could not identify a single SHA-256 signing certificate digest in apksigner output."
+            exit 1
+          fi
+          if [[ "$actual" != "$expected" ]]; then
+            echo "::error::APK signing certificate does not match the configured release key."
+            exit 1
+          fi
+
+          abis=$(unzip -Z1 "$apk" | awk -F/ '/^lib\// && /\.so$/ {print $2}' | sort -u)
+          if [[ "$abis" != "arm64-v8a" ]]; then
+            echo "::error::Expected an ARM64-only APK."
+            exit 1
+          fi
+          badging=$("${signer%/*}/aapt" dump badging "$apk")
+          if [[ "${badging%%$'\n'*}" != *"versionCode='$VERSION_CODE'"* ]]; then
+            echo "::error::APK version code differs from the build number in pubspec.yaml."
+            exit 1
+          fi
+
+          mkdir -p build/artifacts
+          cp "$apk" "build/artifacts/$NAME.apk"
+          checksum=$(sha256sum "$apk" | cut -d' ' -f1)
+          echo "checksum=$checksum" >> "$GITHUB_OUTPUT"
+
+      - name: Transfer the verified ARM64 APK to the release job
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ steps.version.outputs.name }}
+          path: build/artifacts/${{ steps.version.outputs.name }}.apk
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    name: Publish GitHub Release
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Verify checksum and publish the APK
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NAME: ${{ needs.build.outputs.name }}
+          TAG: ${{ needs.build.outputs.tag }}
+          CHECKSUM: ${{ needs.build.outputs.checksum }}
+        run: |
+          set -euo pipefail
+          gh run download "$GITHUB_RUN_ID" --name "$NAME"
+          printf '%s  %s\n' "$CHECKSUM" "$NAME.apk" | sha256sum --check -
+          gh release create "$TAG" "$NAME.apk" \
+            --target "$GITHUB_SHA" --title "KnowTrace $TAG" \
+            --notes "See [CHANGELOG.md](https://github.com/vust-dev/knowtrace-app/blob/main/CHANGELOG.md) for release notes."
