@@ -4,7 +4,9 @@
 
 日志格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循[语义化版本规范（Semantic Versioning）](https://semver.org/lang/zh-CN/)。
 
-## 0.1.0
+## [Unreleased]
+
+## [0.1.0](https://github.com/vust-dev/knowtrace-app/releases/tag/v0.1.0) - 2026-12-20
 
 知迹 Android 首版支持在手机和平板上访问自托管的 KnowTrace 知识库。
 
