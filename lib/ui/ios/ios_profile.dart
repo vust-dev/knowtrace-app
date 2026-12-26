@@ -5,6 +5,7 @@ import 'package:cupertino_ui/cupertino_ui.dart' as cu;
 import 'package:material_ui/material_ui.dart';
 
 import '../content_icon.dart';
+import 'ios_navigation_bar.dart';
 import 'ios_page_header.dart';
 
 /// 大标题滚动收起，底部留白由外层悬浮栏传入。
@@ -18,12 +19,14 @@ class IosProfile extends StatelessWidget {
     final background = colors.brightness == Brightness.dark
         ? const Color(0xff0c1615)
         : const Color(0xfff2f4f5);
-    final bottom = MediaQuery.paddingOf(context).bottom;
+    // 宽屏只让背景延伸到底栏后面，避免字号滑块和标签争用点击区域。
+    final reserveTabs = usesWideIosTabs(context);
+    final bottom = reserveTabs ? 0.0 : MediaQuery.paddingOf(context).bottom;
     return Material(
       color: background,
       child: SafeArea(
         top: false,
-        bottom: false,
+        bottom: reserveTabs,
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 680),

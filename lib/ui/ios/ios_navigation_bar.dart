@@ -7,6 +7,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../shared/app_tab.dart';
 
+/// iPad 窗口变矮时仍可横排图文。按屏幕短边区分手机横屏，再按窗口宽度适配分屏。
+bool usesWideIosTabs(BuildContext context) {
+  final display = View.of(context).display;
+  return display.size.shortestSide / display.devicePixelRatio >= 600 &&
+      MediaQuery.sizeOf(context).width >= 600;
+}
+
 /// 两个原生视图在同一个 iOS 26 能力分支内注册，旧系统和组件测试使用 Cupertino。
 Future<bool> hasIosGlass() async {
   try {
@@ -124,7 +131,7 @@ class _IosNavigationBarState extends State<IosNavigationBar> {
       return Center(
         heightFactor: 1,
         child: SizedBox(
-          width: 320,
+          width: usesWideIosTabs(context) ? 560 : 320,
           height: 64 + MediaQuery.viewPaddingOf(context).bottom,
           child: Offstage(
             offstage: !current,

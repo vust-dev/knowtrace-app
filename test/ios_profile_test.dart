@@ -15,6 +15,29 @@ import 'package:knowtrace_app/ui/ios/ios_profile.dart';
 import 'ios_preview.dart' show PreviewNotes;
 
 void main() {
+  testWidgets('iPad 横屏个人页的滚动区域停在底栏上方，末行只预留一次安全区', (tester) async {
+    tester.view.devicePixelRatio = 2;
+    tester.view.display.size = const Size(2316, 1512);
+    tester.view.physicalSize = tester.view.display.size;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.view.display.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          extendBody: true,
+          body: const IosProfile(children: [SizedBox(height: 900), Text('末行')]),
+          bottomNavigationBar: const SizedBox(height: 84),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final scroll = find.byType(CustomScrollView);
+    expect(tester.getBottomLeft(scroll).dy, 672);
+    await tester.drag(scroll, const Offset(0, -500));
+    await tester.pumpAndSettle();
+    expect(tester.getBottomLeft(find.text('末行')).dy, closeTo(652, 1));
+  });
+
   for (final brightness in Brightness.values) {
     testWidgets('iOS 我的 $brightness 窄屏双倍字号、主题取消和字号保存', (tester) async {
       tester.view.devicePixelRatio = 1;

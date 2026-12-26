@@ -41,6 +41,8 @@ private final class GlassTabBar: NSObject, FlutterPlatformView, UITabBarDelegate
     self.channel = channel
     bar = UITabBar(frame: frame)
     super.init()
+    // iPad 默认把标签居中聚集，让四个入口均分 Flutter 提供的可用宽度。
+    if UIDevice.current.userInterfaceIdiom == .pad { bar.itemPositioning = .fill }
     let symbols = [
       "navigation-library": "books.vertical",
       "navigation-annotations": "square.and.pencil",
