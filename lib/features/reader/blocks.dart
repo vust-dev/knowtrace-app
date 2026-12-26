@@ -17,6 +17,7 @@ import '../../api/generated/api.dart';
 import '../../data/article_images.dart';
 import 'anchors.dart';
 import 'article_image.dart';
+import 'image_viewer.dart';
 
 /// 表格按行读取，水平滚动仅影响宽表。
 class ReadingBlocks extends StatelessWidget {
@@ -153,6 +154,17 @@ class ReadingBlocks extends StatelessWidget {
                   source: source,
                   figure: figure,
                   allowed: imagesAllowed,
+                  onOpen: (preview) => Navigator.push<void>(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => ImageViewer(
+                        source: source,
+                        id: figure.id!,
+                        preview: preview,
+                        alt: figure.alt.isEmpty ? '文章配图' : figure.alt,
+                      ),
+                    ),
+                  ),
                 ),
         );
       }

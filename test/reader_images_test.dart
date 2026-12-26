@@ -27,7 +27,7 @@ class PictureClient extends SessionClient {
   final seen = <Uri>[];
   int status = 200;
   final data = base64Decode(
-    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIW2P4//8/AwAI/AL+KDvuoAAAAABJRU5ErkJggg==',
+    'iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAACXBIWXMAAAABAAAAAQBPJcTWAAAAEElEQVR4nGNgYPiHhIjiAACNIw/hUmVovQAAAABJRU5ErkJggg==',
   );
 
   @override
@@ -131,6 +131,78 @@ void main() {
         tester.widget<Image>(find.byType(Image)).image,
         isA<PrivateImage>(),
       );
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+    testWidgets('$platform 点击才获取原图，双击缩放，撤权隐藏并返回', (tester) async {
+      final client = PictureClient();
+      final source = ArticleImages(client, 'test');
+      addTearDown(client.close);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(platform: platform),
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: ReadingBlocks(
+                doc: ReadingText(picture(0)),
+                notes: const [],
+                revision: 'r',
+                font: 16,
+                web: null,
+                images: source,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      // 真正等到引擎解码出首帧再点按，避免只验证 Image 控件存在。
+      for (var i = 0; i < 20; i++) {
+        if (tester.widget<RawImage>(find.byType(RawImage)).image != null) break;
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 15)),
+        );
+        await tester.pump();
+      }
+      expect(client.seen.single.hasQuery, isTrue);
+      await tester.tap(find.byType(Image));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      for (
+        var i = 0;
+        i < 20 && find.byType(CircularProgressIndicator).evaluate().isNotEmpty;
+        i++
+      ) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 15)),
+        );
+        await tester.pump();
+      }
+      expect(client.seen, hasLength(2));
+      expect(client.seen.last.hasQuery, isFalse);
+      expect(find.byKey(const Key('article-original')), findsOneWidget);
+      final viewer = find.byType(InteractiveViewer);
+      await tester.tap(viewer);
+      await tester.pump(const Duration(milliseconds: 70));
+      await tester.tap(viewer);
+      await tester.pump();
+      expect(
+        tester
+            .widget<InteractiveViewer>(viewer)
+            .transformationController!
+            .value
+            .getMaxScaleOnAxis(),
+        3,
+      );
+      source.revoke([pictureId(0)]);
+      await tester.pumpAndSettle();
+      expect(find.byType(Image), findsNothing);
+      await tester.tap(find.byKey(const Key('image-close')));
+      await tester.pumpAndSettle();
+      expect(find.byType(ReadingBlocks), findsOneWidget);
+      expect(find.byType(Image), findsNothing);
       expect(tester.takeException(), isNull);
     });
   }
