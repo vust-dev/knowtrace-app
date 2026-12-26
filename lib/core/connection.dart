@@ -3,6 +3,7 @@ library;
 
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
@@ -50,6 +51,41 @@ Future<X509Certificate?> inspectCertificate(Uri uri) async {
   return candidate;
 }
 
+/// 图片传输独立于普通 API 超时和离线判断，离开视口时只中止当前请求。
+class AttachmentRequest extends http.Request {
+  AttachmentRequest(Uri url) : super('GET', url);
+
+  bool cancelled = false;
+  void Function()? _abort;
+
+  /// 响应头之前取消请求，响应头之后取消订阅以停止接收余下的字节。
+  void cancel() {
+    cancelled = true;
+    _abort?.call();
+  }
+
+  /// 避免将二进制内容展开成逐个整数；限制异常响应的内存占用。
+  Future<Uint8List> _receive(HttpClientResponse response) async {
+    const limit = 64 * 1024 * 1024;
+    final chunks = StreamIterator(response);
+    _abort = () => unawaited(chunks.cancel());
+    final bytes = BytesBuilder(copy: false);
+    try {
+      while (!cancelled && await chunks.moveNext()) {
+        if (bytes.length + chunks.current.length > limit) {
+          throw const FormatException('图片文件过大');
+        }
+        bytes.add(chunks.current);
+      }
+      if (cancelled) throw http.RequestAbortedException(url);
+      return bytes.takeBytes();
+    } finally {
+      _abort = null;
+      await chunks.cancel();
+    }
+  }
+}
+
 /// 按服务隔离连接池，仅持久化登录响应产生的会话。
 class SessionClient extends http.BaseClient {
   SessionClient(this.base, {this.pin, this.cookie});
@@ -81,6 +117,7 @@ class SessionClient extends http.BaseClient {
   late HttpClient _io = _newTransport();
   Cookie? cookie;
   void Function()? expired;
+  void Function()? onSessionEnd;
   bool blocked = false;
   DateTime? retryAfter;
   final link = ServerLink();
@@ -114,6 +151,21 @@ class SessionClient extends http.BaseClient {
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     final generation = link.epoch;
+    if (request is AttachmentRequest) {
+      // 附件超时或取消不代表整个服务离线。证书异常仍交给统一连接提示。
+      try {
+        return await _send(request).timeout(
+          const Duration(seconds: 60),
+          onTimeout: () {
+            request.cancel();
+            throw TimeoutException('图片请求超时');
+          },
+        );
+      } on TlsException catch (e) {
+        link.report(generation, error: e);
+        rethrow;
+      }
+    }
     if (!link.available && request.method != 'GET') {
       throw StateError(link.value.label);
     }
@@ -142,6 +194,13 @@ class SessionClient extends http.BaseClient {
       throw StateError('连接已暂停或地址超出范围');
     }
     final req = await _io.openUrl(request.method, url);
+    if (request is AttachmentRequest) {
+      if (request.cancelled || blocked) {
+        req.abort();
+        throw http.RequestAbortedException(url);
+      }
+      request._abort = () => req.abort(http.RequestAbortedException(url));
+    }
     req.followRedirects = false;
     request.headers.forEach(req.headers.set);
     if (request.method != 'GET') req.headers.set('X-KnowTrace', '1');
@@ -153,7 +212,12 @@ class SessionClient extends http.BaseClient {
     await req.addStream(request.finalize());
     final res = await req.close();
     if (res.statusCode == 429) defer(res.headers.value('retry-after'));
-    if (res.isRedirect || res.statusCode >= 300 && res.statusCode < 400) {
+    final validated =
+        request is AttachmentRequest &&
+        request.headers.containsKey('if-none-match') &&
+        res.statusCode == HttpStatus.notModified;
+    if (!validated &&
+        (res.isRedirect || res.statusCode >= 300 && res.statusCode < 400)) {
       await res.drain<void>();
       throw const FormatException('服务器重定向');
     }
@@ -172,11 +236,15 @@ class SessionClient extends http.BaseClient {
     if (res.statusCode == 401 && !login && current != null && !blocked) {
       expire();
     }
-    final bytes = await res.fold<List<int>>([], (b, v) => b..addAll(v));
+    final bytes = request is AttachmentRequest
+        ? await request._receive(res)
+        : await res.fold<List<int>>([], (b, v) => b..addAll(v));
     return http.StreamedResponse(
       Stream.value(bytes),
       res.statusCode,
       headers: {
+        for (final name in ['etag', 'cache-control', 'vary'])
+          if (res.headers[name] case final values?) name: values.join(', '),
         'content-type':
             res.headers.contentType?.toString() ?? 'application/json',
       },
@@ -189,6 +257,7 @@ class SessionClient extends http.BaseClient {
     blocked = true;
     cookie = null;
     link.stop();
+    onSessionEnd?.call();
     _io.close();
     expired?.call();
   }
@@ -197,6 +266,7 @@ class SessionClient extends http.BaseClient {
   void close() {
     blocked = true;
     link.stop();
+    onSessionEnd?.call();
     _io.close(force: true);
   }
 }

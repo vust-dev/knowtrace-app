@@ -3,6 +3,7 @@ library;
 
 import '../generated/api.dart';
 import '../../core/connection.dart';
+import '../../data/article_images.dart';
 
 /// 空响应不能被解释为成功或空列表。
 extension RequiredResponse<T extends Object> on Future<T?> {
@@ -20,6 +21,16 @@ class Service {
   final DefaultApi api;
   late ServerCapabilities capabilities;
   late Account account;
+  ArticleImages? _images;
+
+  /// 只在阅读带图片的文章时创建缓存，账号变化时销毁旧请求和内容。
+  ArticleImages get images {
+    if (_images?.accountId != account.id) {
+      _images?.close();
+      _images = ArticleImages(client, account.id);
+    }
+    return _images!;
+  }
 
   /// 先确认协议版本，再发送账号资料。
   Future<void> probe() async {
