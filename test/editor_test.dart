@@ -54,6 +54,122 @@ Map<String, dynamic> article() => {
 };
 
 void main() {
+  for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+    testWidgets('$platform 常规屏与窄屏显示等大双图标，切换预览不打断自动保存', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(412, 840);
+      addTearDown(tester.view.reset);
+      final service = Service(SessionClient(serviceUri('https://example.org')));
+      addTearDown(service.client.close);
+      final notes = MemoryNotes(service);
+      final writes = <String>[];
+      service.api.apiClient.client = MockClient((request) async {
+        writes.add(request.method);
+        return http.Response('{"id":"d","version":1,"updated_at":""}', 200);
+      });
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(platform: platform),
+          home: ArticleEditor(notes, EditSnapshot(article())),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final preview = find.byKey(const Key('editor-preview'));
+      final submit = find.byKey(const Key('editor-submit'));
+      final title = find.byKey(const ValueKey('标题'));
+      for (final width in [412.0, 320.0]) {
+        if (width == 320) {
+          await tester.enterText(title, '保留输入');
+          tester.view.physicalSize = Size(width, 700);
+          await tester.pump();
+        }
+        expect(find.byTooltip('保存草稿'), findsNothing);
+        expect(find.text('保存草稿'), findsNothing);
+        expect(find.byTooltip('更多操作'), findsNothing);
+        expect(find.text('提交修订'), findsNothing);
+        expect(find.byTooltip('提交修订'), findsOneWidget);
+        final eye = find.byIcon(Icons.visibility_outlined);
+        final check = find.byIcon(Icons.check_circle_outline_rounded);
+        final eyeStyle = IconTheme.of(tester.element(eye));
+        final checkStyle = IconTheme.of(tester.element(check));
+        final colors = Theme.of(tester.element(submit)).colorScheme;
+        expect(checkStyle.color, colors.primary);
+        expect(eyeStyle.color, isNot(colors.primary));
+        expect(checkStyle.size, eyeStyle.size);
+        expect(tester.getSize(preview), tester.getSize(submit));
+        final target = platform == TargetPlatform.android ? 48.0 : 44.0;
+        expect(tester.getSize(submit), Size.square(target));
+        expect(
+          tester.getCenter(preview).dy,
+          closeTo(tester.getCenter(submit).dy, 1),
+        );
+        expect(
+          tester.getCenter(preview).dx,
+          lessThan(tester.getCenter(submit).dx),
+        );
+        await tester.tap(find.byTooltip('预览'));
+        await tester.pumpAndSettle();
+        expect(title, findsNothing);
+        expect(find.byTooltip('提交修订'), findsOneWidget);
+        expect(check, findsOneWidget);
+        expect(writes, isEmpty);
+        if (width == 320) {
+          await tester.pump(const Duration(seconds: 1));
+          await tester.pumpAndSettle();
+          expect(writes, ['PUT']);
+          expect(find.text('草稿已同步 · v1'), findsOneWidget);
+          expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+        }
+        await tester.tap(find.byTooltip('编辑'));
+        await tester.pumpAndSettle();
+        expect(title, findsOneWidget);
+      }
+      expect(find.text('保留输入'), findsOneWidget);
+      expect(writes, ['PUT']);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('大字号冲突时可直接核对版本，键盘上方保留状态和禁用的提交图标', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 700);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    addTearDown(tester.view.reset);
+    final service = Service(SessionClient(serviceUri('https://example.org')));
+    addTearDown(service.client.close);
+    final snapshot = EditSnapshot({
+      ...article(),
+      'draft': {'title': '待核对', 'base_revision_id': 'r1'},
+      'draft_meta': {'id': 'd', 'version': 7, 'updated_at': ''},
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(2)),
+          child: child!,
+        ),
+        home: ArticleEditor(MemoryNotes(service), snapshot),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('更多操作'), findsNothing);
+    expect(find.byTooltip('预览'), findsOneWidget);
+    expect(find.byTooltip('提交修订'), findsOneWidget);
+    final submit = find.byKey(const Key('editor-submit'));
+    expect(tester.widget<IconButton>(submit).onPressed, isNull);
+    final check = tester.element(
+      find.byIcon(Icons.check_circle_outline_rounded),
+    );
+    expect(
+      IconTheme.of(check).color,
+      isNot(Theme.of(check).colorScheme.primary),
+    );
+    expect(find.text('需核对本机输入与服务器版本'), findsOneWidget);
+    expect(tester.getBottomRight(find.text('核对版本')).dy, lessThan(400));
+    expect(tester.takeException(), isNull);
+  });
+
   for (final width in [360.0, 1080.0]) {
     testWidgets('首页长名称、只读空间和空项目 $width', (tester) async {
       tester.view.physicalSize = Size(width, 860);
@@ -244,8 +360,10 @@ void main() {
       );
       if (!draft) expect(find.text('本次变更摘要（选填）'), findsOneWidget);
       await tester.enterText(find.byKey(const ValueKey('Markdown 正文')), '正文更新');
-      await tester.tap(find.text('提交修订'));
+      await tester.tap(find.byTooltip('提交修订'));
       await tester.pumpAndSettle();
+      expect(find.text('提交共享文章修订？'), findsOneWidget);
+      expect(saved, [draft ? 'Web 摘要' : '']);
       await tester.tap(
         find.descendant(
           of: find.byType(AlertDialog),
@@ -310,7 +428,7 @@ void main() {
       expect(find.text('已保存到本机，尚未同步'), findsOneWidget);
       expect(
         tester
-            .widget<FilledButton>(find.byKey(const Key('editor-submit')))
+            .widget<IconButton>(find.byKey(const Key('editor-submit')))
             .onPressed,
         isNull,
       );

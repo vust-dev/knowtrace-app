@@ -17,6 +17,7 @@ class IosGlassAction extends StatefulWidget {
     this.icon,
     this.primary = false,
     this.iconOnly = false,
+    this.plainIconColor,
     this.compact = false,
     this.height = 44,
     this.width,
@@ -26,6 +27,9 @@ class IosGlassAction extends StatefulWidget {
   final String? symbol;
   final Widget? icon;
   final bool primary, iconOnly;
+
+  /// 并排的无底色图标单独指定前景色，其他操作沿用系统玻璃样式。
+  final Color? plainIconColor;
 
   /// 缩小图标与玻璃外观，外部点击区域保持原尺寸。
   final bool compact;
@@ -67,7 +71,8 @@ class _IosGlassActionState extends State<IosGlassAction> {
     final large = MediaQuery.textScalerOf(context).scale(15) > 19;
     final dark = colors.brightness == Brightness.dark;
     final enabled = widget.onPressed != null;
-    final fg = widget.primary ? colors.onPrimary : colors.primary;
+    final tint = widget.plainIconColor ?? colors.primary;
+    final fg = widget.primary ? colors.onPrimary : tint;
     final symbol = widget.symbol;
     return SizedBox(
       width: widget.width,
@@ -87,6 +92,7 @@ class _IosGlassActionState extends State<IosGlassAction> {
                   symbol,
                   widget.primary,
                   widget.iconOnly,
+                  widget.plainIconColor,
                   widget.compact,
                 )),
                 viewType: 'knowtrace/reading-tools',
@@ -94,11 +100,12 @@ class _IosGlassActionState extends State<IosGlassAction> {
                 creationParams: {
                   'label': widget.label,
                   'iconOnly': widget.iconOnly,
+                  if (widget.plainIconColor != null) 'plain': true,
                   if (widget.compact) 'compact': true,
                   'primary': widget.primary,
                   'enabled': enabled,
                   'dark': dark,
-                  'color': colors.primary.toARGB32(),
+                  'color': tint.toARGB32(),
                   'symbol': ?symbol,
                   if (widget.key case ValueKey<String> key)
                     'identifier': key.value,
@@ -156,11 +163,12 @@ class _IosGlassActionState extends State<IosGlassAction> {
   }
 }
 
-/// 图标在导航栏上使用系统材质，在列表中沿用透明背景。
+/// 导航图标默认使用系统材质，选择透明样式时沿用按钮前景色。
 Widget platformIcon(
   BuildContext context,
   IconButton button, {
   String? symbol,
+  bool plain = false,
   bool destructive = false,
   bool compact = false,
   int count = 0,
@@ -190,6 +198,7 @@ Widget platformIcon(
           symbol: symbol,
           icon: icon is Badge ? icon.child : icon,
           iconOnly: true,
+          plainIconColor: plain ? button.color ?? colors.onSurface : null,
           compact: compact,
           width: 44,
         );

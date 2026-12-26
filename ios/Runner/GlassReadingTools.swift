@@ -34,13 +34,14 @@ private final class GlassReadingButton: NSObject, FlutterPlatformView {
     let compact = options["compact"] as? Bool == true
     let enabled = options["enabled"] as? Bool ?? true
     let primary = options["primary"] as? Bool == true
+    let plain = options["plain"] as? Bool == true
     let dark = options["dark"] as? Bool == true
     let rgb = options["color"] as? Int ?? 0x087963
     let tint = UIColor(
       red: CGFloat((rgb >> 16) & 255) / 255,
       green: CGFloat((rgb >> 8) & 255) / 255,
       blue: CGFloat(rgb & 255) / 255, alpha: 1)
-    var style: UIButton.Configuration = primary ? .prominentGlass() : .glass()
+    var style: UIButton.Configuration = plain ? .plain() : (primary ? .prominentGlass() : .glass())
     style.cornerStyle = .capsule
     let label = options["label"] as? String
     style.title = options["iconOnly"] as? Bool == true ? nil : label
@@ -48,10 +49,11 @@ private final class GlassReadingButton: NSObject, FlutterPlatformView {
       style.image = UIImage(systemName: symbol)
     }
     if compact { style.preferredSymbolConfigurationForImage = .init(pointSize: 16) }
+    if plain { style.preferredSymbolConfigurationForImage = .init(pointSize: 21) }
     style.imagePadding = 7
     style.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 6, bottom: 0, trailing: 6)
     let foreground =
-      compact && !enabled
+      (compact || plain) && !enabled
       ? UIColor.tertiaryLabel : (primary ? (dark ? UIColor.black : UIColor.white) : tint)
     style.baseForegroundColor = foreground
     style.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { source in

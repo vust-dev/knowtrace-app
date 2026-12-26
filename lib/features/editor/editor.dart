@@ -6,8 +6,6 @@ import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../ui/ios/ios_actions.dart';
-
 import '../../ui/platform_controls.dart';
 
 import '../../api/generated/api.dart';
@@ -19,6 +17,7 @@ import '../../ui/ios/ios_reading.dart';
 import '../connection/confirm.dart';
 import '../reader/anchors.dart';
 import '../reader/blocks.dart';
+import 'editor_toolbar.dart';
 
 /// 历史列表和冲突核对共用展示文案，空值提示不参与保存。
 String formatChangeSummary(String value) =>
@@ -371,7 +370,11 @@ class _EditorState extends State<ArticleEditor> {
       }
       snap = fresh;
       meta = a.draftMeta;
-      status = paused ? '基准已过期，请核对' : '已核对，请检查后保存';
+      status = paused
+          ? '基准已过期，请核对'
+          : dirty
+          ? '已保留本机文字，继续编辑后自动保存'
+          : '已采用服务器内容';
     } catch (e) {
       fail(e);
     } finally {
@@ -458,61 +461,16 @@ class _EditorState extends State<ArticleEditor> {
   @override
   Widget build(BuildContext context) {
     final ios = Theme.of(context).platform == TargetPlatform.iOS;
-    final compact =
-        MediaQuery.sizeOf(context).width < 370 ||
-        MediaQuery.textScalerOf(context).scale(16) > 20;
-    final canSubmit = !busy && !paused && ready && writable;
-    final actions = <Widget>[
-      platformIcon(
-        context,
-        IconButton(
-          tooltip: preview ? '编辑' : '预览',
-          onPressed: !ready || denied || busy
-              ? null
-              : () => setState(() => preview = !preview),
-          icon: Icon(preview ? Icons.edit : Icons.visibility_outlined),
-        ),
-        symbol: preview ? 'square.and.pencil' : 'eye',
-      ),
-      if (compact)
-        platformIcon(
-          context,
-          IconButton(
-            tooltip: '提交修订',
-            onPressed: canSubmit ? submit : null,
-            icon: const Icon(Icons.check_circle_outline),
-          ),
-          symbol: 'checkmark',
-        )
-      else
-        ios
-            ? IosGlassAction(
-                label: '提交修订',
-                width: 94,
-                primary: true,
-                onPressed: canSubmit ? submit : null,
-              )
-            : Padding(
-                padding: const EdgeInsets.only(right: 12),
-                child: FilledButton(
-                  key: const Key('editor-submit'),
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size(88, 40),
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                  ),
-                  onPressed: canSubmit ? submit : null,
-                  child: const Text('提交修订'),
-                ),
-              ),
-    ];
     final page = Scaffold(
-      appBar: ios
-          ? iosContentBar(context, '编辑文章', actions: actions, onBack: leave)
-          : AppBar(
-              title: const Text('编辑文章'),
-              leading: BackButton(onPressed: leave),
-              actions: actions,
-            ),
+      appBar: editorBar(
+        context,
+        preview: preview,
+        onBack: leave,
+        onPreview: ready && !denied && !busy
+            ? () => setState(() => preview = !preview)
+            : null,
+        onSubmit: ready && writable && !paused && !busy ? submit : null,
+      ),
       body: !ready
           ? const Center(child: CircularProgressIndicator.adaptive())
           : denied
@@ -520,35 +478,12 @@ class _EditorState extends State<ArticleEditor> {
           : SafeArea(
               child: Column(
                 children: [
-                  if (ios)
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxHeight: 84),
-                      child: IosSaveStatus(
-                        message: checking ? '正在核对草稿…' : status,
-                        paused: paused,
-                        action: busy || !writable
-                            ? null
-                            : paused
-                            ? review
-                            : flush,
-                      ),
-                    )
-                  else
-                    ListTile(
-                      title: Text(checking ? '正在核对草稿…' : status),
-                      trailing: paused
-                          ? TextButton(
-                              onPressed: busy || !writable ? null : review,
-                              child: const Text('核对版本'),
-                            )
-                          : OutlinedButton(
-                              key: const Key('editor-save-draft'),
-                              onPressed: busy || !writable || !dirty
-                                  ? null
-                                  : flush,
-                              child: const Text('保存草稿'),
-                            ),
-                    ),
+                  EditorDraftStatus(
+                    message: checking ? '正在核对草稿…' : status,
+                    synced: !dirty && meta != null && writable && !paused,
+                    paused: paused,
+                    onReview: busy || !writable ? null : review,
+                  ),
                   Expanded(
                     child: ListView(
                       keyboardDismissBehavior: ios
