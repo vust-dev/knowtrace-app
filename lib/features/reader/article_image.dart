@@ -200,7 +200,7 @@ class _ArticleImageState extends State<ArticleImage> {
         ),
       ),
     );
-    return Padding(
+    final picture = Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(10),
@@ -237,6 +237,14 @@ class _ArticleImageState extends State<ArticleImage> {
           ),
         ),
       ),
+    );
+    // 分栏宽度可以只改变布局约束，不触发组件更新或滚动。等本帧布局结束再选档。
+    return NotificationListener<SizeChangedLayoutNotification>(
+      onNotification: (_) {
+        _schedule();
+        return false;
+      },
+      child: SizeChangedLayoutNotifier(child: picture),
     );
   }
 }

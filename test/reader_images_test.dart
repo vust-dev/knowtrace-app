@@ -164,6 +164,65 @@ void main() {
     });
   }
 
+  testWidgets('仅改变阅读栏宽度时按物理像素双向切档，同档不重发且远图不加载', (tester) async {
+    final client = PictureClient();
+    final source = ArticleImages(client, 'one');
+    final width = ValueNotifier(320.0);
+    addTearDown(client.close);
+    addTearDown(width.dispose);
+    tester.view.devicePixelRatio = 2;
+    tester.view.physicalSize = const Size(1600, 1200);
+    addTearDown(tester.view.reset);
+
+    // 复用同一棵阅读子树，模拟分栏拖动时只有父约束变化的情况。
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Align(
+            child: ValueListenableBuilder<double>(
+              valueListenable: width,
+              builder: (_, value, child) =>
+                  SizedBox(width: value, child: child),
+              child: SingleChildScrollView(
+                child: ReadingBlocks(
+                  doc: ReadingText(
+                    '${picture(0)}\n\n${picture(1)}',
+                    imageSizes: {
+                      pictureId(0): [1, 3],
+                      pictureId(1): [1, 3],
+                    },
+                  ),
+                  notes: const [],
+                  revision: 'r',
+                  font: 16,
+                  web: null,
+                  images: source,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(client.seen.single.queryParameters['preview'], '640');
+    width.value = 321;
+    await tester.pumpAndSettle();
+    expect(client.seen.last.queryParameters['preview'], '1080');
+    width.value = 496;
+    await tester.pumpAndSettle();
+    expect(client.seen, hasLength(2));
+    width.value = 320;
+    await tester.pumpAndSettle();
+    expect(client.seen.map((uri) => uri.queryParameters['preview']), [
+      '640',
+      '1080',
+      '640',
+    ]);
+    expect(client.seen.every((uri) => uri.path.contains(pictureId(0))), isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
   for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
     testWidgets('$platform 点击才获取原图，双击缩放，撤权隐藏并返回', (tester) async {
       final client = PictureClient();
