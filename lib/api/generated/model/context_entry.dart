@@ -15,17 +15,24 @@ class ContextEntry {
   ContextEntry({
     required this.available,
     required this.characters,
+    this.conflicts = const {},
     this.content,
+    this.dependencyChanged,
     required this.documentId,
     required this.enabled,
     required this.needsReview,
+    this.priority,
     required this.reviewedAt,
     required this.reviewedRevisionId,
     required this.reviewedRevisionNumber,
     required this.revisionId,
     required this.revisionNumber,
     required this.sortOrder,
+    this.sourceProject,
+    this.sourceProjectId,
+    this.sources = const [],
     required this.strategy,
+    this.strategyConflict,
     required this.summary,
     required this.title,
     required this.url,
@@ -36,6 +43,8 @@ class ContextEntry {
   /// Minimum value: 0
   int characters;
 
+  Set<String> conflicts;
+
   ///
   /// Please note: This property should have been non-nullable! Since the specification file
   /// does not include a default value (using the "default:" property), however, the generated
@@ -44,11 +53,28 @@ class ContextEntry {
   ///
   String? content;
 
+  /// 仍可见的跨项目引用在上次复核后发生修订。
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  bool? dependencyChanged;
+
   String documentId;
 
   bool enabled;
 
   bool needsReview;
+
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  int? priority;
 
   DateTime reviewedAt;
 
@@ -66,7 +92,33 @@ class ContextEntry {
   /// Maximum value: 999999
   int sortOrder;
 
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  String? sourceProject;
+
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  String? sourceProjectId;
+
+  List<KnowledgeSource> sources;
+
   ContextEntryStrategyEnum strategy;
+
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  bool? strategyConflict;
 
   String summary;
 
@@ -78,17 +130,24 @@ class ContextEntry {
   bool operator ==(Object other) => identical(this, other) || other is ContextEntry &&
     other.available == available &&
     other.characters == characters &&
+    _deepEquality.equals(other.conflicts, conflicts) &&
     other.content == content &&
+    other.dependencyChanged == dependencyChanged &&
     other.documentId == documentId &&
     other.enabled == enabled &&
     other.needsReview == needsReview &&
+    other.priority == priority &&
     other.reviewedAt == reviewedAt &&
     other.reviewedRevisionId == reviewedRevisionId &&
     other.reviewedRevisionNumber == reviewedRevisionNumber &&
     other.revisionId == revisionId &&
     other.revisionNumber == revisionNumber &&
     other.sortOrder == sortOrder &&
+    other.sourceProject == sourceProject &&
+    other.sourceProjectId == sourceProjectId &&
+    _deepEquality.equals(other.sources, sources) &&
     other.strategy == strategy &&
+    other.strategyConflict == strategyConflict &&
     other.summary == summary &&
     other.title == title &&
     other.url == url;
@@ -98,43 +157,77 @@ class ContextEntry {
     // ignore: unnecessary_parenthesis
     (available.hashCode) +
     (characters.hashCode) +
+    (conflicts.hashCode) +
     (content == null ? 0 : content!.hashCode) +
+    (dependencyChanged == null ? 0 : dependencyChanged!.hashCode) +
     (documentId.hashCode) +
     (enabled.hashCode) +
     (needsReview.hashCode) +
+    (priority == null ? 0 : priority!.hashCode) +
     (reviewedAt.hashCode) +
     (reviewedRevisionId.hashCode) +
     (reviewedRevisionNumber.hashCode) +
     (revisionId.hashCode) +
     (revisionNumber.hashCode) +
     (sortOrder.hashCode) +
+    (sourceProject == null ? 0 : sourceProject!.hashCode) +
+    (sourceProjectId == null ? 0 : sourceProjectId!.hashCode) +
+    (sources.hashCode) +
     (strategy.hashCode) +
+    (strategyConflict == null ? 0 : strategyConflict!.hashCode) +
     (summary.hashCode) +
     (title.hashCode) +
     (url.hashCode);
 
   @override
-  String toString() => 'ContextEntry[available=$available, characters=$characters, content=$content, documentId=$documentId, enabled=$enabled, needsReview=$needsReview, reviewedAt=$reviewedAt, reviewedRevisionId=$reviewedRevisionId, reviewedRevisionNumber=$reviewedRevisionNumber, revisionId=$revisionId, revisionNumber=$revisionNumber, sortOrder=$sortOrder, strategy=$strategy, summary=$summary, title=$title, url=$url]';
+  String toString() => 'ContextEntry[available=$available, characters=$characters, conflicts=$conflicts, content=$content, dependencyChanged=$dependencyChanged, documentId=$documentId, enabled=$enabled, needsReview=$needsReview, priority=$priority, reviewedAt=$reviewedAt, reviewedRevisionId=$reviewedRevisionId, reviewedRevisionNumber=$reviewedRevisionNumber, revisionId=$revisionId, revisionNumber=$revisionNumber, sortOrder=$sortOrder, sourceProject=$sourceProject, sourceProjectId=$sourceProjectId, sources=$sources, strategy=$strategy, strategyConflict=$strategyConflict, summary=$summary, title=$title, url=$url]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'available'] = this.available;
       json[r'characters'] = this.characters;
+      json[r'conflicts'] = this.conflicts.toList(growable: false);
     if (this.content != null) {
       json[r'content'] = this.content;
     } else {
       json[r'content'] = null;
     }
+    if (this.dependencyChanged != null) {
+      json[r'dependency_changed'] = this.dependencyChanged;
+    } else {
+      json[r'dependency_changed'] = null;
+    }
       json[r'document_id'] = this.documentId;
       json[r'enabled'] = this.enabled;
       json[r'needs_review'] = this.needsReview;
+    if (this.priority != null) {
+      json[r'priority'] = this.priority;
+    } else {
+      json[r'priority'] = null;
+    }
       json[r'reviewed_at'] = this.reviewedAt.toUtc().toIso8601String();
       json[r'reviewed_revision_id'] = this.reviewedRevisionId;
       json[r'reviewed_revision_number'] = this.reviewedRevisionNumber;
       json[r'revision_id'] = this.revisionId;
       json[r'revision_number'] = this.revisionNumber;
       json[r'sort_order'] = this.sortOrder;
+    if (this.sourceProject != null) {
+      json[r'source_project'] = this.sourceProject;
+    } else {
+      json[r'source_project'] = null;
+    }
+    if (this.sourceProjectId != null) {
+      json[r'source_project_id'] = this.sourceProjectId;
+    } else {
+      json[r'source_project_id'] = null;
+    }
+      json[r'sources'] = this.sources;
       json[r'strategy'] = this.strategy;
+    if (this.strategyConflict != null) {
+      json[r'strategy_conflict'] = this.strategyConflict;
+    } else {
+      json[r'strategy_conflict'] = null;
+    }
       json[r'summary'] = this.summary;
       json[r'title'] = this.title;
       json[r'url'] = this.url;
@@ -188,17 +281,26 @@ class ContextEntry {
       return ContextEntry(
         available: mapValueOfType<bool>(json, r'available')!,
         characters: mapValueOfType<int>(json, r'characters')!,
+        conflicts: json[r'conflicts'] is Iterable
+            ? (json[r'conflicts'] as Iterable).cast<String>().toSet()
+            : const {},
         content: mapValueOfType<String>(json, r'content'),
+        dependencyChanged: mapValueOfType<bool>(json, r'dependency_changed'),
         documentId: mapValueOfType<String>(json, r'document_id')!,
         enabled: mapValueOfType<bool>(json, r'enabled')!,
         needsReview: mapValueOfType<bool>(json, r'needs_review')!,
+        priority: mapValueOfType<int>(json, r'priority'),
         reviewedAt: mapDateTime(json, r'reviewed_at', r'')!,
         reviewedRevisionId: mapValueOfType<String>(json, r'reviewed_revision_id')!,
         reviewedRevisionNumber: mapValueOfType<int>(json, r'reviewed_revision_number')!,
         revisionId: mapValueOfType<String>(json, r'revision_id')!,
         revisionNumber: mapValueOfType<int>(json, r'revision_number')!,
         sortOrder: mapValueOfType<int>(json, r'sort_order')!,
+        sourceProject: mapValueOfType<String>(json, r'source_project'),
+        sourceProjectId: mapValueOfType<String>(json, r'source_project_id'),
+        sources: KnowledgeSource.listFromJson(json[r'sources']),
         strategy: ContextEntryStrategyEnum.fromJson(json[r'strategy'])!,
+        strategyConflict: mapValueOfType<bool>(json, r'strategy_conflict'),
         summary: mapValueOfType<String>(json, r'summary')!,
         title: mapValueOfType<String>(json, r'title')!,
         url: mapValueOfType<String>(json, r'url')!,

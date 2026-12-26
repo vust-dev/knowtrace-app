@@ -14,6 +14,7 @@ class ProfileSummary {
   /// Returns a new [ProfileSummary] instance.
   ProfileSummary({
     required this.avatar,
+    this.avatarFrame,
     this.badges = const [],
     required this.createdAt,
     required this.id,
@@ -23,6 +24,9 @@ class ProfileSummary {
 
   /// 预设头像名或自定义头像 ID，未设置时为 null。
   String? avatar;
+
+  /// 佩戴的勋章标识，null 表示卸下
+  String? avatarFrame;
 
   /// 关闭勋章时省略，开启但尚未获得时为空数组。
   List<ProfileSummaryBadge> badges;
@@ -39,6 +43,7 @@ class ProfileSummary {
   @override
   bool operator ==(Object other) => identical(this, other) || other is ProfileSummary &&
     other.avatar == avatar &&
+    other.avatarFrame == avatarFrame &&
     _deepEquality.equals(other.badges, badges) &&
     other.createdAt == createdAt &&
     other.id == id &&
@@ -49,6 +54,7 @@ class ProfileSummary {
   int get hashCode =>
     // ignore: unnecessary_parenthesis
     (avatar == null ? 0 : avatar!.hashCode) +
+    (avatarFrame == null ? 0 : avatarFrame!.hashCode) +
     (badges.hashCode) +
     (createdAt.hashCode) +
     (id.hashCode) +
@@ -56,7 +62,7 @@ class ProfileSummary {
     (username.hashCode);
 
   @override
-  String toString() => 'ProfileSummary[avatar=$avatar, badges=$badges, createdAt=$createdAt, id=$id, stats=$stats, username=$username]';
+  String toString() => 'ProfileSummary[avatar=$avatar, avatarFrame=$avatarFrame, badges=$badges, createdAt=$createdAt, id=$id, stats=$stats, username=$username]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -64,6 +70,11 @@ class ProfileSummary {
       json[r'avatar'] = this.avatar;
     } else {
       json[r'avatar'] = null;
+    }
+    if (this.avatarFrame != null) {
+      json[r'avatar_frame'] = this.avatarFrame;
+    } else {
+      json[r'avatar_frame'] = null;
     }
       json[r'badges'] = this.badges;
       json[r'created_at'] = this.createdAt.toUtc().toIso8601String();
@@ -98,6 +109,7 @@ class ProfileSummary {
 
       return ProfileSummary(
         avatar: mapValueOfType<String>(json, r'avatar'),
+        avatarFrame: mapValueOfType<String>(json, r'avatar_frame'),
         badges: ProfileSummaryBadge.listFromJson(json[r'badges']),
         createdAt: mapDateTime(json, r'created_at', r'')!,
         id: mapValueOfType<String>(json, r'id')!,

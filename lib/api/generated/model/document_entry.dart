@@ -29,7 +29,10 @@ class DocumentEntry {
     this.links = const [],
     required this.productVersion,
     required this.projectId,
+    this.referenceImpact = const [],
     required this.revisionNumber,
+    this.sharingImpact = const [],
+    this.sortOrder,
     required this.status,
     this.tags = const [],
     required this.title,
@@ -74,7 +77,19 @@ class DocumentEntry {
 
   String projectId;
 
+  List<DocumentEntryReferenceImpactInner> referenceImpact;
+
   int revisionNumber;
+
+  List<KnowledgeSource> sharingImpact;
+
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  int? sortOrder;
 
   String status;
 
@@ -102,7 +117,10 @@ class DocumentEntry {
     _deepEquality.equals(other.links, links) &&
     other.productVersion == productVersion &&
     other.projectId == projectId &&
+    _deepEquality.equals(other.referenceImpact, referenceImpact) &&
     other.revisionNumber == revisionNumber &&
+    _deepEquality.equals(other.sharingImpact, sharingImpact) &&
+    other.sortOrder == sortOrder &&
     other.status == status &&
     _deepEquality.equals(other.tags, tags) &&
     other.title == title &&
@@ -127,14 +145,17 @@ class DocumentEntry {
     (links.hashCode) +
     (productVersion.hashCode) +
     (projectId.hashCode) +
+    (referenceImpact.hashCode) +
     (revisionNumber.hashCode) +
+    (sharingImpact.hashCode) +
+    (sortOrder == null ? 0 : sortOrder!.hashCode) +
     (status.hashCode) +
     (tags.hashCode) +
     (title.hashCode) +
     (updatedAt.hashCode);
 
   @override
-  String toString() => 'DocumentEntry[author=$author, avatar=$avatar, createdAt=$createdAt, createdBy=$createdBy, creatorId=$creatorId, currentRevisionId=$currentRevisionId, deletedAt=$deletedAt, folderId=$folderId, id=$id, lastAction=$lastAction, lastActor=$lastActor, lastActorAvatar=$lastActorAvatar, lastActorId=$lastActorId, links=$links, productVersion=$productVersion, projectId=$projectId, revisionNumber=$revisionNumber, status=$status, tags=$tags, title=$title, updatedAt=$updatedAt]';
+  String toString() => 'DocumentEntry[author=$author, avatar=$avatar, createdAt=$createdAt, createdBy=$createdBy, creatorId=$creatorId, currentRevisionId=$currentRevisionId, deletedAt=$deletedAt, folderId=$folderId, id=$id, lastAction=$lastAction, lastActor=$lastActor, lastActorAvatar=$lastActorAvatar, lastActorId=$lastActorId, links=$links, productVersion=$productVersion, projectId=$projectId, referenceImpact=$referenceImpact, revisionNumber=$revisionNumber, sharingImpact=$sharingImpact, sortOrder=$sortOrder, status=$status, tags=$tags, title=$title, updatedAt=$updatedAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -186,7 +207,14 @@ class DocumentEntry {
       json[r'links'] = this.links;
       json[r'product_version'] = this.productVersion;
       json[r'project_id'] = this.projectId;
+      json[r'reference_impact'] = this.referenceImpact;
       json[r'revision_number'] = this.revisionNumber;
+      json[r'sharing_impact'] = this.sharingImpact;
+    if (this.sortOrder != null) {
+      json[r'sort_order'] = this.sortOrder;
+    } else {
+      json[r'sort_order'] = null;
+    }
       json[r'status'] = this.status;
       json[r'tags'] = this.tags;
       json[r'title'] = this.title;
@@ -258,7 +286,10 @@ class DocumentEntry {
         links: Link.listFromJson(json[r'links']),
         productVersion: mapValueOfType<String>(json, r'product_version')!,
         projectId: mapValueOfType<String>(json, r'project_id')!,
+        referenceImpact: DocumentEntryReferenceImpactInner.listFromJson(json[r'reference_impact']),
         revisionNumber: mapValueOfType<int>(json, r'revision_number')!,
+        sharingImpact: KnowledgeSource.listFromJson(json[r'sharing_impact']),
+        sortOrder: mapValueOfType<int>(json, r'sort_order'),
         status: mapValueOfType<String>(json, r'status')!,
         tags: json[r'tags'] is Iterable
             ? (json[r'tags'] as Iterable).cast<String>().toList(growable: false)

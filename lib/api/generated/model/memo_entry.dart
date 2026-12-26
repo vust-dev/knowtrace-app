@@ -14,13 +14,10 @@ class MemoEntry {
   /// Returns a new [MemoEntry] instance.
   MemoEntry({
     required this.content,
-    required this.convertedBy,
     required this.createdAt,
     required this.createdBy,
-    required this.documentId,
     required this.id,
     required this.projectId,
-    required this.resolvedAt,
     required this.status,
     required this.title,
     required this.updatedAt,
@@ -28,21 +25,15 @@ class MemoEntry {
 
   String content;
 
-  String? convertedBy;
-
   String createdAt;
 
   String createdBy;
-
-  String? documentId;
 
   String id;
 
   String projectId;
 
-  String? resolvedAt;
-
-  String status;
+  MemoEntryStatusEnum status;
 
   String title;
 
@@ -51,13 +42,10 @@ class MemoEntry {
   @override
   bool operator ==(Object other) => identical(this, other) || other is MemoEntry &&
     other.content == content &&
-    other.convertedBy == convertedBy &&
     other.createdAt == createdAt &&
     other.createdBy == createdBy &&
-    other.documentId == documentId &&
     other.id == id &&
     other.projectId == projectId &&
-    other.resolvedAt == resolvedAt &&
     other.status == status &&
     other.title == title &&
     other.updatedAt == updatedAt;
@@ -66,42 +54,24 @@ class MemoEntry {
   int get hashCode =>
     // ignore: unnecessary_parenthesis
     (content.hashCode) +
-    (convertedBy == null ? 0 : convertedBy!.hashCode) +
     (createdAt.hashCode) +
     (createdBy.hashCode) +
-    (documentId == null ? 0 : documentId!.hashCode) +
     (id.hashCode) +
     (projectId.hashCode) +
-    (resolvedAt == null ? 0 : resolvedAt!.hashCode) +
     (status.hashCode) +
     (title.hashCode) +
     (updatedAt.hashCode);
 
   @override
-  String toString() => 'MemoEntry[content=$content, convertedBy=$convertedBy, createdAt=$createdAt, createdBy=$createdBy, documentId=$documentId, id=$id, projectId=$projectId, resolvedAt=$resolvedAt, status=$status, title=$title, updatedAt=$updatedAt]';
+  String toString() => 'MemoEntry[content=$content, createdAt=$createdAt, createdBy=$createdBy, id=$id, projectId=$projectId, status=$status, title=$title, updatedAt=$updatedAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'content'] = this.content;
-    if (this.convertedBy != null) {
-      json[r'converted_by'] = this.convertedBy;
-    } else {
-      json[r'converted_by'] = null;
-    }
       json[r'created_at'] = this.createdAt;
       json[r'created_by'] = this.createdBy;
-    if (this.documentId != null) {
-      json[r'document_id'] = this.documentId;
-    } else {
-      json[r'document_id'] = null;
-    }
       json[r'id'] = this.id;
       json[r'project_id'] = this.projectId;
-    if (this.resolvedAt != null) {
-      json[r'resolved_at'] = this.resolvedAt;
-    } else {
-      json[r'resolved_at'] = null;
-    }
       json[r'status'] = this.status;
       json[r'title'] = this.title;
       json[r'updated_at'] = this.updatedAt;
@@ -121,17 +91,14 @@ class MemoEntry {
       assert(() {
         assert(json.containsKey(r'content'), 'Required key "MemoEntry[content]" is missing from JSON.');
         assert(json[r'content'] != null, 'Required key "MemoEntry[content]" has a null value in JSON.');
-        assert(json.containsKey(r'converted_by'), 'Required key "MemoEntry[converted_by]" is missing from JSON.');
         assert(json.containsKey(r'created_at'), 'Required key "MemoEntry[created_at]" is missing from JSON.');
         assert(json[r'created_at'] != null, 'Required key "MemoEntry[created_at]" has a null value in JSON.');
         assert(json.containsKey(r'created_by'), 'Required key "MemoEntry[created_by]" is missing from JSON.');
         assert(json[r'created_by'] != null, 'Required key "MemoEntry[created_by]" has a null value in JSON.');
-        assert(json.containsKey(r'document_id'), 'Required key "MemoEntry[document_id]" is missing from JSON.');
         assert(json.containsKey(r'id'), 'Required key "MemoEntry[id]" is missing from JSON.');
         assert(json[r'id'] != null, 'Required key "MemoEntry[id]" has a null value in JSON.');
         assert(json.containsKey(r'project_id'), 'Required key "MemoEntry[project_id]" is missing from JSON.');
         assert(json[r'project_id'] != null, 'Required key "MemoEntry[project_id]" has a null value in JSON.');
-        assert(json.containsKey(r'resolved_at'), 'Required key "MemoEntry[resolved_at]" is missing from JSON.');
         assert(json.containsKey(r'status'), 'Required key "MemoEntry[status]" is missing from JSON.');
         assert(json[r'status'] != null, 'Required key "MemoEntry[status]" has a null value in JSON.');
         assert(json.containsKey(r'title'), 'Required key "MemoEntry[title]" is missing from JSON.');
@@ -143,14 +110,11 @@ class MemoEntry {
 
       return MemoEntry(
         content: mapValueOfType<String>(json, r'content')!,
-        convertedBy: mapValueOfType<String>(json, r'converted_by'),
         createdAt: mapValueOfType<String>(json, r'created_at')!,
         createdBy: mapValueOfType<String>(json, r'created_by')!,
-        documentId: mapValueOfType<String>(json, r'document_id'),
         id: mapValueOfType<String>(json, r'id')!,
         projectId: mapValueOfType<String>(json, r'project_id')!,
-        resolvedAt: mapValueOfType<String>(json, r'resolved_at'),
-        status: mapValueOfType<String>(json, r'status')!,
+        status: MemoEntryStatusEnum.fromJson(json[r'status'])!,
         title: mapValueOfType<String>(json, r'title')!,
         updatedAt: mapValueOfType<String>(json, r'updated_at')!,
       );
@@ -201,16 +165,87 @@ class MemoEntry {
   /// The list of required keys that must be present in a JSON.
   static const requiredKeys = <String>{
     'content',
-    'converted_by',
     'created_at',
     'created_by',
-    'document_id',
     'id',
     'project_id',
-    'resolved_at',
     'status',
     'title',
     'updated_at',
   };
 }
+
+
+class MemoEntryStatusEnum {
+  /// Instantiate a new enum with the provided [value].
+  const MemoEntryStatusEnum._(this.value);
+
+  /// The underlying value of this enum member.
+  final String value;
+
+  @override
+  String toString() => value;
+
+  String toJson() => value;
+
+  static const inbox = MemoEntryStatusEnum._(r'inbox');
+  static const archived = MemoEntryStatusEnum._(r'archived');
+
+  /// List of all possible values in this [enum][MemoEntryStatusEnum].
+  static const values = <MemoEntryStatusEnum>[
+    inbox,
+    archived,
+  ];
+
+  static MemoEntryStatusEnum? fromJson(dynamic value) => MemoEntryStatusEnumTypeTransformer().decode(value);
+
+  static List<MemoEntryStatusEnum> listFromJson(dynamic json, {bool growable = false,}) {
+    final result = <MemoEntryStatusEnum>[];
+    if (json is List && json.isNotEmpty) {
+      for (final row in json) {
+        final value = MemoEntryStatusEnum.fromJson(row);
+        if (value != null) {
+          result.add(value);
+        }
+      }
+    }
+    return result.toList(growable: growable);
+  }
+}
+
+/// Transformation class that can [encode] an instance of [MemoEntryStatusEnum] to String,
+/// and [decode] dynamic data back to [MemoEntryStatusEnum].
+class MemoEntryStatusEnumTypeTransformer {
+  factory MemoEntryStatusEnumTypeTransformer() => _instance ??= const MemoEntryStatusEnumTypeTransformer._();
+
+  const MemoEntryStatusEnumTypeTransformer._();
+
+  String encode(MemoEntryStatusEnum data) => data.value;
+
+  /// Decodes a [dynamic value][data] to a MemoEntryStatusEnum.
+  ///
+  /// If [allowNull] is true and the [dynamic value][data] cannot be decoded successfully,
+  /// then null is returned. However, if [allowNull] is false and the [dynamic value][data]
+  /// cannot be decoded successfully, then an [UnimplementedError] is thrown.
+  ///
+  /// The [allowNull] is very handy when an API changes and a new enum value is added or removed,
+  /// and users are still using an old app with the old code.
+  MemoEntryStatusEnum? decode(dynamic data, {bool allowNull = true}) {
+    if (data != null) {
+      switch (data) {
+        case r'inbox': return MemoEntryStatusEnum.inbox;
+        case r'archived': return MemoEntryStatusEnum.archived;
+        default:
+          if (!allowNull) {
+            throw ArgumentError('Unknown enum value to decode: $data');
+          }
+      }
+    }
+    return null;
+  }
+
+  /// Singleton [MemoEntryStatusEnumTypeTransformer] instance.
+  static MemoEntryStatusEnumTypeTransformer? _instance;
+}
+
 

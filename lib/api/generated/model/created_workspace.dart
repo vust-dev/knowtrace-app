@@ -14,12 +14,22 @@ class CreatedWorkspace {
   /// Returns a new [CreatedWorkspace] instance.
   CreatedWorkspace({
     required this.createdAt,
+    this.description,
     required this.id,
     required this.name,
     required this.sharingEnabled,
   });
 
   String createdAt;
+
+  /// 空间所有者维护的纯文本描述，未填写时为空字符串。
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  String? description;
 
   String id;
 
@@ -30,6 +40,7 @@ class CreatedWorkspace {
   @override
   bool operator ==(Object other) => identical(this, other) || other is CreatedWorkspace &&
     other.createdAt == createdAt &&
+    other.description == description &&
     other.id == id &&
     other.name == name &&
     other.sharingEnabled == sharingEnabled;
@@ -38,16 +49,22 @@ class CreatedWorkspace {
   int get hashCode =>
     // ignore: unnecessary_parenthesis
     (createdAt.hashCode) +
+    (description == null ? 0 : description!.hashCode) +
     (id.hashCode) +
     (name.hashCode) +
     (sharingEnabled.hashCode);
 
   @override
-  String toString() => 'CreatedWorkspace[createdAt=$createdAt, id=$id, name=$name, sharingEnabled=$sharingEnabled]';
+  String toString() => 'CreatedWorkspace[createdAt=$createdAt, description=$description, id=$id, name=$name, sharingEnabled=$sharingEnabled]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'created_at'] = this.createdAt;
+    if (this.description != null) {
+      json[r'description'] = this.description;
+    } else {
+      json[r'description'] = null;
+    }
       json[r'id'] = this.id;
       json[r'name'] = this.name;
       json[r'sharing_enabled'] = this.sharingEnabled;
@@ -78,6 +95,7 @@ class CreatedWorkspace {
 
       return CreatedWorkspace(
         createdAt: mapValueOfType<String>(json, r'created_at')!,
+        description: mapValueOfType<String>(json, r'description'),
         id: mapValueOfType<String>(json, r'id')!,
         name: mapValueOfType<String>(json, r'name')!,
         sharingEnabled: mapValueOfType<bool>(json, r'sharing_enabled')!,

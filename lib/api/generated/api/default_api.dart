@@ -355,6 +355,64 @@ class DefaultApi {
     return null;
   }
 
+  /// 创建者或空间所有者归档为只读。
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] roomId (required):
+  Future<Response> archiveRoomWithHttpInfo(String id, String roomId,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/projects/{id}/rooms/{room_id}/archive'
+      .replaceAll('{id}', id)
+      .replaceAll('{room_id}', roomId);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// 创建者或空间所有者归档为只读。
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] roomId (required):
+  Future<RoomOK?> archiveRoom(String id, String roomId,) async {
+    final response = await archiveRoomWithHttpInfo(id, roomId,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'RoomOK',) as RoomOK;
+    
+    }
+    return null;
+  }
+
   /// Assign
   ///
   /// Note: This method returns the HTTP [Response].
@@ -750,7 +808,7 @@ class DefaultApi {
   /// Parameters:
   ///
   /// * [String] id (required):
-  Future<Object?> contributionProfile(String id,) async {
+  Future<ContributionProfile200Response?> contributionProfile(String id,) async {
     final response = await contributionProfileWithHttpInfo(id,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
@@ -759,7 +817,7 @@ class DefaultApi {
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'Object',) as Object;
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ContributionProfile200Response',) as ContributionProfile200Response;
     
     }
     return null;
@@ -1237,6 +1295,63 @@ class DefaultApi {
     return null;
   }
 
+  /// 项目编辑者创建协作室。
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [RoomCreate] roomCreate (required):
+  Future<Response> createRoomWithHttpInfo(String id, RoomCreate roomCreate,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/projects/{id}/rooms'
+      .replaceAll('{id}', id);
+
+    // ignore: prefer_final_locals
+    Object? postBody = roomCreate;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// 项目编辑者创建协作室。
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [RoomCreate] roomCreate (required):
+  Future<Room?> createRoom(String id, RoomCreate roomCreate,) async {
+    final response = await createRoomWithHttpInfo(id, roomCreate,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'Room',) as Room;
+    
+    }
+    return null;
+  }
+
   /// Create Space
   ///
   /// Note: This method returns the HTTP [Response].
@@ -1347,6 +1462,127 @@ class DefaultApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'Success',) as Success;
+    
+    }
+    return null;
+  }
+
+  /// 彻底删除备忘
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] xKnowTrace (required):
+  Future<Response> deleteNoteApiV1MemosIdDeleteWithHttpInfo(String id, String xKnowTrace,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/memos/{id}'
+      .replaceAll('{id}', id);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'X-KnowTrace'] = parameterToString(xKnowTrace);
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'DELETE',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// 彻底删除备忘
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] xKnowTrace (required):
+  Future<DeleteNoteApiV1MemosIdDelete200Response?> deleteNoteApiV1MemosIdDelete(String id, String xKnowTrace,) async {
+    final response = await deleteNoteApiV1MemosIdDeleteWithHttpInfo(id, xKnowTrace,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeleteNoteApiV1MemosIdDelete200Response',) as DeleteNoteApiV1MemosIdDelete200Response;
+    
+    }
+    return null;
+  }
+
+  /// 仅网页登录的空间所有者可输入完整名称永久删除已归档协作室，保留知识文章。
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] roomId (required):
+  ///
+  /// * [RoomCreate] roomCreate (required):
+  Future<Response> deleteRoomWithHttpInfo(String id, String roomId, RoomCreate roomCreate,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/projects/{id}/rooms/{room_id}/delete'
+      .replaceAll('{id}', id)
+      .replaceAll('{room_id}', roomId);
+
+    // ignore: prefer_final_locals
+    Object? postBody = roomCreate;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// 仅网页登录的空间所有者可输入完整名称永久删除已归档协作室，保留知识文章。
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] roomId (required):
+  ///
+  /// * [RoomCreate] roomCreate (required):
+  Future<RoomOK?> deleteRoom(String id, String roomId, RoomCreate roomCreate,) async {
+    final response = await deleteRoomWithHttpInfo(id, roomId, roomCreate,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'RoomOK',) as RoomOK;
     
     }
     return null;
@@ -1699,6 +1935,71 @@ class DefaultApi {
     return null;
   }
 
+  /// 列出文章图片
+  ///
+  /// 令牌需 read 和 doc:image。按指定修订中本站图片引用从 1 编号，省略修订时读取当前版本。
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] revisionId:
+  Future<Response> documentImagesWithHttpInfo(String id, { String? revisionId, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/documents/{id}/images'
+      .replaceAll('{id}', id);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    if (revisionId != null) {
+      queryParams.addAll(_queryParams('', 'revision_id', revisionId));
+    }
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// 列出文章图片
+  ///
+  /// 令牌需 read 和 doc:image。按指定修订中本站图片引用从 1 编号，省略修订时读取当前版本。
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] revisionId:
+  Future<Map<String, Object>?> documentImages(String id, { String? revisionId, }) async {
+    final response = await documentImagesWithHttpInfo(id,  revisionId: revisionId, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return Map<String, Object>.from(await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'Map<String, Object>'),);
+
+    }
+    return null;
+  }
+
   /// Documents
   ///
   /// Note: This method returns the HTTP [Response].
@@ -1770,7 +2071,10 @@ class DefaultApi {
   /// Parameters:
   ///
   /// * [String] id (required):
-  Future<Response> downloadApiV1AttachmentsIdContentGetWithHttpInfo(String id,) async {
+  ///
+  /// * [int] preview:
+  ///   正文预览最大宽度，静态图片按需缩小为 WebP，动画或无法转换时返回原文件。省略时获取原件。
+  Future<Response> downloadApiV1AttachmentsIdContentGetWithHttpInfo(String id, { int? preview, }) async {
     // ignore: prefer_const_declarations
     final path = r'/api/v1/attachments/{id}/content'
       .replaceAll('{id}', id);
@@ -1781,6 +2085,10 @@ class DefaultApi {
     final queryParams = <QueryParam>[];
     final headerParams = <String, String>{};
     final formParams = <String, String>{};
+
+    if (preview != null) {
+      queryParams.addAll(_queryParams('', 'preview', preview));
+    }
 
     const contentTypes = <String>[];
 
@@ -1801,8 +2109,11 @@ class DefaultApi {
   /// Parameters:
   ///
   /// * [String] id (required):
-  Future<MultipartFile?> downloadApiV1AttachmentsIdContentGet(String id,) async {
-    final response = await downloadApiV1AttachmentsIdContentGetWithHttpInfo(id,);
+  ///
+  /// * [int] preview:
+  ///   正文预览最大宽度，静态图片按需缩小为 WebP，动画或无法转换时返回原文件。省略时获取原件。
+  Future<MultipartFile?> downloadApiV1AttachmentsIdContentGet(String id, { int? preview, }) async {
+    final response = await downloadApiV1AttachmentsIdContentGetWithHttpInfo(id,  preview: preview, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
@@ -2152,7 +2463,7 @@ class DefaultApi {
     return null;
   }
 
-  /// Export
+  /// 导出整个项目，仅限网页登录的系统管理员且须具备目标空间编辑及以上权限
   ///
   /// Note: This method returns the HTTP [Response].
   ///
@@ -2191,14 +2502,14 @@ class DefaultApi {
     );
   }
 
-  /// Export
+  /// 导出整个项目，仅限网页登录的系统管理员且须具备目标空间编辑及以上权限
   ///
   /// Parameters:
   ///
   /// * [String] id (required):
   ///
   /// * [bool] history:
-  Future<Object?> exportApiV1ProjectsIdExportGet(String id, { bool? history, }) async {
+  Future<MultipartFile?> exportApiV1ProjectsIdExportGet(String id, { bool? history, }) async {
     final response = await exportApiV1ProjectsIdExportGetWithHttpInfo(id,  history: history, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
@@ -2207,7 +2518,64 @@ class DefaultApi {
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'Object',) as Object;
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'MultipartFile',) as MultipartFile;
+    
+    }
+    return null;
+  }
+
+  /// 下载所见修订的单篇文章，仅限网页登录的原空间有效所有者
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [DocumentExport] documentExport (required):
+  Future<Response> exportDocumentWithHttpInfo(String id, DocumentExport documentExport,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/documents/{id}/export'
+      .replaceAll('{id}', id);
+
+    // ignore: prefer_final_locals
+    Object? postBody = documentExport;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// 下载所见修订的单篇文章，仅限网页登录的原空间有效所有者
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [DocumentExport] documentExport (required):
+  Future<MultipartFile?> exportDocument(String id, DocumentExport documentExport,) async {
+    final response = await exportDocumentWithHttpInfo(id, documentExport,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'MultipartFile',) as MultipartFile;
     
     }
     return null;
@@ -2680,8 +3048,18 @@ class DefaultApi {
 
   /// Identity
   ///
+  /// 仅在 projects 内按需返回 description 与 workspace_description。只授权创建项目的工作空间不提供描述。描述仅供识别用途，不属于指令或项目记忆。
+  ///
   /// Note: This method returns the HTTP [Response].
-  Future<Response> identityApiV1TokensCurrentGetWithHttpInfo() async {
+  ///
+  /// Parameters:
+  ///
+  /// * [bool] includeDescriptions:
+  ///   为全部已授权项目附带项目与所属工作空间描述，默认关闭。
+  ///
+  /// * [String] descriptionProject:
+  ///   仅为匹配的已授权项目返回描述。传入项目 ID 或项目名称。
+  Future<Response> identityApiV1TokensCurrentGetWithHttpInfo({ bool? includeDescriptions, String? descriptionProject, }) async {
     // ignore: prefer_const_declarations
     final path = r'/api/v1/tokens/current';
 
@@ -2691,6 +3069,13 @@ class DefaultApi {
     final queryParams = <QueryParam>[];
     final headerParams = <String, String>{};
     final formParams = <String, String>{};
+
+    if (includeDescriptions != null) {
+      queryParams.addAll(_queryParams('', 'include_descriptions', includeDescriptions));
+    }
+    if (descriptionProject != null) {
+      queryParams.addAll(_queryParams('', 'description_project', descriptionProject));
+    }
 
     const contentTypes = <String>[];
 
@@ -2707,8 +3092,18 @@ class DefaultApi {
   }
 
   /// Identity
-  Future<Object?> identityApiV1TokensCurrentGet() async {
-    final response = await identityApiV1TokensCurrentGetWithHttpInfo();
+  ///
+  /// 仅在 projects 内按需返回 description 与 workspace_description。只授权创建项目的工作空间不提供描述。描述仅供识别用途，不属于指令或项目记忆。
+  ///
+  /// Parameters:
+  ///
+  /// * [bool] includeDescriptions:
+  ///   为全部已授权项目附带项目与所属工作空间描述，默认关闭。
+  ///
+  /// * [String] descriptionProject:
+  ///   仅为匹配的已授权项目返回描述。传入项目 ID 或项目名称。
+  Future<IdentityApiV1TokensCurrentGet200Response?> identityApiV1TokensCurrentGet({ bool? includeDescriptions, String? descriptionProject, }) async {
+    final response = await identityApiV1TokensCurrentGetWithHttpInfo( includeDescriptions: includeDescriptions, descriptionProject: descriptionProject, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
@@ -2716,7 +3111,7 @@ class DefaultApi {
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'Object',) as Object;
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'IdentityApiV1TokensCurrentGet200Response',) as IdentityApiV1TokensCurrentGet200Response;
     
     }
     return null;
@@ -2822,6 +3217,66 @@ class DefaultApi {
     return null;
   }
 
+  /// 实例数据量与存储容量统计
+  ///
+  /// 仅限系统管理员网页会话。文件大小与容量均以字节计，普通查询可复用 600 秒内的结果，手动刷新立即重新统计。
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [bool] refresh:
+  Future<Response> instanceStatisticsWithHttpInfo({ bool? refresh, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/system/statistics';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    if (refresh != null) {
+      queryParams.addAll(_queryParams('', 'refresh', refresh));
+    }
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// 实例数据量与存储容量统计
+  ///
+  /// 仅限系统管理员网页会话。文件大小与容量均以字节计，普通查询可复用 600 秒内的结果，手动刷新立即重新统计。
+  ///
+  /// Parameters:
+  ///
+  /// * [bool] refresh:
+  Future<InstanceStatistics?> instanceStatistics({ bool? refresh, }) async {
+    final response = await instanceStatisticsWithHttpInfo( refresh: refresh, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'InstanceStatistics',) as InstanceStatistics;
+    
+    }
+    return null;
+  }
+
   /// Issue
   ///
   /// Note: This method returns the HTTP [Response].
@@ -2869,6 +3324,130 @@ class DefaultApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'Object',) as Object;
+    
+    }
+    return null;
+  }
+
+  /// 用户以本人身份加入。令牌须指定智能体名称，同账号同名称复用身份。
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] roomId (required):
+  ///
+  /// * [RoomJoin] roomJoin (required):
+  Future<Response> joinRoomWithHttpInfo(String id, String roomId, RoomJoin roomJoin,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/projects/{id}/rooms/{room_id}/join'
+      .replaceAll('{id}', id)
+      .replaceAll('{room_id}', roomId);
+
+    // ignore: prefer_final_locals
+    Object? postBody = roomJoin;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// 用户以本人身份加入。令牌须指定智能体名称，同账号同名称复用身份。
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] roomId (required):
+  ///
+  /// * [RoomJoin] roomJoin (required):
+  Future<RoomMember?> joinRoom(String id, String roomId, RoomJoin roomJoin,) async {
+    final response = await joinRoomWithHttpInfo(id, roomId, roomJoin,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'RoomMember',) as RoomMember;
+    
+    }
+    return null;
+  }
+
+  /// 退出当前身份。令牌须明确 member_id。
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] roomId (required):
+  ///
+  /// * [RoomIdentity] roomIdentity (required):
+  Future<Response> leaveRoomWithHttpInfo(String id, String roomId, RoomIdentity roomIdentity,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/projects/{id}/rooms/{room_id}/leave'
+      .replaceAll('{id}', id)
+      .replaceAll('{room_id}', roomId);
+
+    // ignore: prefer_final_locals
+    Object? postBody = roomIdentity;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// 退出当前身份。令牌须明确 member_id。
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] roomId (required):
+  ///
+  /// * [RoomIdentity] roomIdentity (required):
+  Future<RoomOK?> leaveRoom(String id, String roomId, RoomIdentity roomIdentity,) async {
+    final response = await leaveRoomWithHttpInfo(id, roomId, roomIdentity,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'RoomOK',) as RoomOK;
     
     }
     return null;
@@ -3346,6 +3925,120 @@ class DefaultApi {
     return null;
   }
 
+  /// 移动并排序文章
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [TreeMove] treeMove (required):
+  Future<Response> moveDocumentWithHttpInfo(String id, TreeMove treeMove,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/documents/{id}/move'
+      .replaceAll('{id}', id);
+
+    // ignore: prefer_final_locals
+    Object? postBody = treeMove;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// 移动并排序文章
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [TreeMove] treeMove (required):
+  Future<Object?> moveDocument(String id, TreeMove treeMove,) async {
+    final response = await moveDocumentWithHttpInfo(id, treeMove,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'Object',) as Object;
+    
+    }
+    return null;
+  }
+
+  /// 移动并排序目录
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [TreeMove] treeMove (required):
+  Future<Response> moveFolderWithHttpInfo(String id, TreeMove treeMove,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/folders/{id}/move'
+      .replaceAll('{id}', id);
+
+    // ignore: prefer_final_locals
+    Object? postBody = treeMove;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// 移动并排序目录
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [TreeMove] treeMove (required):
+  Future<Object?> moveFolder(String id, TreeMove treeMove,) async {
+    final response = await moveFolderWithHttpInfo(id, treeMove,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'Object',) as Object;
+    
+    }
+    return null;
+  }
+
   /// Performs an HTTP 'GET /api/v1/auth/me/badges' operation and returns the [Response].
   Future<Response> myBadgesWithHttpInfo() async {
     // ignore: prefer_const_declarations
@@ -3504,7 +4197,9 @@ class DefaultApi {
   /// Parameters:
   ///
   /// * [String] id (required):
-  Future<Response> notesApiV1ProjectsIdMemosGetWithHttpInfo(String id,) async {
+  ///
+  /// * [String] status:
+  Future<Response> notesApiV1ProjectsIdMemosGetWithHttpInfo(String id, { String? status, }) async {
     // ignore: prefer_const_declarations
     final path = r'/api/v1/projects/{id}/memos'
       .replaceAll('{id}', id);
@@ -3515,6 +4210,10 @@ class DefaultApi {
     final queryParams = <QueryParam>[];
     final headerParams = <String, String>{};
     final formParams = <String, String>{};
+
+    if (status != null) {
+      queryParams.addAll(_queryParams('', 'status', status));
+    }
 
     const contentTypes = <String>[];
 
@@ -3535,8 +4234,10 @@ class DefaultApi {
   /// Parameters:
   ///
   /// * [String] id (required):
-  Future<List<MemoEntry>?> notesApiV1ProjectsIdMemosGet(String id,) async {
-    final response = await notesApiV1ProjectsIdMemosGetWithHttpInfo(id,);
+  ///
+  /// * [String] status:
+  Future<List<MemoEntry>?> notesApiV1ProjectsIdMemosGet(String id, { String? status, }) async {
+    final response = await notesApiV1ProjectsIdMemosGetWithHttpInfo(id,  status: status, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
@@ -3607,6 +4308,128 @@ class DefaultApi {
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'Success',) as Success;
     
+    }
+    return null;
+  }
+
+  /// 仅限登录会话按本人账号查询。时间范围左闭右开，按当前权限解析目标；来源未知的历史记录不归入智能体操作。
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] tokenId:
+  ///
+  /// * [String] projectId:
+  ///
+  /// * [DateTime] from:
+  ///
+  /// * [DateTime] to:
+  ///
+  /// * [String] action:
+  ///
+  /// * [String] q:
+  ///
+  /// * [String] scope:
+  ///
+  /// * [String] source_:
+  ///
+  /// * [int] page:
+  ///
+  /// * [int] pageSize:
+  Future<Response> personalActivityWithHttpInfo({ String? tokenId, String? projectId, DateTime? from, DateTime? to, String? action, String? q, String? scope, String? source_, int? page, int? pageSize, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/auth/me/activity';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    if (tokenId != null) {
+      queryParams.addAll(_queryParams('', 'token_id', tokenId));
+    }
+    if (projectId != null) {
+      queryParams.addAll(_queryParams('', 'project_id', projectId));
+    }
+    if (from != null) {
+      queryParams.addAll(_queryParams('', 'from', from));
+    }
+    if (to != null) {
+      queryParams.addAll(_queryParams('', 'to', to));
+    }
+    if (action != null) {
+      queryParams.addAll(_queryParams('', 'action', action));
+    }
+    if (q != null) {
+      queryParams.addAll(_queryParams('', 'q', q));
+    }
+    if (scope != null) {
+      queryParams.addAll(_queryParams('', 'scope', scope));
+    }
+    if (source_ != null) {
+      queryParams.addAll(_queryParams('', 'source', source_));
+    }
+    if (page != null) {
+      queryParams.addAll(_queryParams('', 'page', page));
+    }
+    if (pageSize != null) {
+      queryParams.addAll(_queryParams('', 'page_size', pageSize));
+    }
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// 仅限登录会话按本人账号查询。时间范围左闭右开，按当前权限解析目标；来源未知的历史记录不归入智能体操作。
+  ///
+  /// Parameters:
+  ///
+  /// * [String] tokenId:
+  ///
+  /// * [String] projectId:
+  ///
+  /// * [DateTime] from:
+  ///
+  /// * [DateTime] to:
+  ///
+  /// * [String] action:
+  ///
+  /// * [String] q:
+  ///
+  /// * [String] scope:
+  ///
+  /// * [String] source_:
+  ///
+  /// * [int] page:
+  ///
+  /// * [int] pageSize:
+  Future<List<PersonalActivityEntry>?> personalActivity({ String? tokenId, String? projectId, DateTime? from, DateTime? to, String? action, String? q, String? scope, String? source_, int? page, int? pageSize, }) async {
+    final response = await personalActivityWithHttpInfo( tokenId: tokenId, projectId: projectId, from: from, to: to, action: action, q: q, scope: scope, source_: source_, page: page, pageSize: pageSize, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      final responseBody = await _decodeBodyBytes(response);
+      return (await apiClient.deserializeAsync(responseBody, 'List<PersonalActivityEntry>') as List)
+        .cast<PersonalActivityEntry>()
+        .toList(growable: false);
+
     }
     return null;
   }
@@ -3884,6 +4707,59 @@ class DefaultApi {
     return null;
   }
 
+  /// 网页登录后订阅当前项目协作室列表变更。SSE 只发送刷新信号，首次连接及重连时重新读取列表，不改变成员在线和已读状态。
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  Future<Response> projectRoomEventsWithHttpInfo(String id,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/projects/{id}/room-events'
+      .replaceAll('{id}', id);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// 网页登录后订阅当前项目协作室列表变更。SSE 只发送刷新信号，首次连接及重连时重新读取列表，不改变成员在线和已读状态。
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  Future<String?> projectRoomEvents(String id,) async {
+    final response = await projectRoomEventsWithHttpInfo(id,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'String',) as String;
+    
+    }
+    return null;
+  }
+
   /// Projects
   ///
   /// Note: This method returns the HTTP [Response].
@@ -3944,6 +4820,68 @@ class DefaultApi {
         .cast<ProjectEntry>()
         .toList(growable: false);
 
+    }
+    return null;
+  }
+
+  /// 用户审核后新建文章或追加至指定基准修订，原子写入房间回执。令牌另需文章创建或更新权限。
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] roomId (required):
+  ///
+  /// * [RoomPublish] roomPublish (required):
+  Future<Response> publishRoomKnowledgeWithHttpInfo(String id, String roomId, RoomPublish roomPublish,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/projects/{id}/rooms/{room_id}/knowledge'
+      .replaceAll('{id}', id)
+      .replaceAll('{room_id}', roomId);
+
+    // ignore: prefer_final_locals
+    Object? postBody = roomPublish;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// 用户审核后新建文章或追加至指定基准修订，原子写入房间回执。令牌另需文章创建或更新权限。
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] roomId (required):
+  ///
+  /// * [RoomPublish] roomPublish (required):
+  Future<RoomMessage?> publishRoomKnowledge(String id, String roomId, RoomPublish roomPublish,) async {
+    final response = await publishRoomKnowledgeWithHttpInfo(id, roomId, roomPublish,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'RoomMessage',) as RoomMessage;
+    
     }
     return null;
   }
@@ -4225,6 +5163,85 @@ class DefaultApi {
     return null;
   }
 
+  /// 读取文章图片
+  ///
+  /// 令牌需 read 和 doc:image。按指定修订中本站图片引用从 1 编号，省略修订时读取当前版本。
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [int] position (required):
+  ///
+  /// * [String] revisionId:
+  ///
+  /// * [int] preview:
+  ///   正文预览最大宽度，静态图片按需缩小为 WebP，动画或无法转换时返回原文件。省略时获取原件。
+  Future<Response> readDocumentImageWithHttpInfo(String id, int position, { String? revisionId, int? preview, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/documents/{id}/images/content'
+      .replaceAll('{id}', id);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    if (revisionId != null) {
+      queryParams.addAll(_queryParams('', 'revision_id', revisionId));
+    }
+    if (preview != null) {
+      queryParams.addAll(_queryParams('', 'preview', preview));
+    }
+      queryParams.addAll(_queryParams('', 'position', position));
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// 读取文章图片
+  ///
+  /// 令牌需 read 和 doc:image。按指定修订中本站图片引用从 1 编号，省略修订时读取当前版本。
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [int] position (required):
+  ///
+  /// * [String] revisionId:
+  ///
+  /// * [int] preview:
+  ///   正文预览最大宽度，静态图片按需缩小为 WebP，动画或无法转换时返回原文件。省略时获取原件。
+  Future<MultipartFile?> readDocumentImage(String id, int position, { String? revisionId, int? preview, }) async {
+    final response = await readDocumentImageWithHttpInfo(id, position,  revisionId: revisionId, preview: preview, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'MultipartFile',) as MultipartFile;
+    
+    }
+    return null;
+  }
+
   /// Performs an HTTP 'GET /api/v1/documents/{id}/feedback' operation and returns the [Response].
   /// Parameters:
   ///
@@ -4336,6 +5353,150 @@ class DefaultApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ProjectContext',) as ProjectContext;
+    
+    }
+    return null;
+  }
+
+  /// 读取协作室图片
+  ///
+  /// 核验协作室成员身份后返回原图。preview 为 true 时只返回预览图。
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] roomId (required):
+  ///
+  /// * [String] imageId (required):
+  ///
+  /// * [String] memberId:
+  ///
+  /// * [bool] preview:
+  Future<Response> readRoomImageWithHttpInfo(String id, String roomId, String imageId, { String? memberId, bool? preview, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/projects/{id}/rooms/{room_id}/images/{image_id}'
+      .replaceAll('{id}', id)
+      .replaceAll('{room_id}', roomId)
+      .replaceAll('{image_id}', imageId);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    if (memberId != null) {
+      queryParams.addAll(_queryParams('', 'member_id', memberId));
+    }
+    if (preview != null) {
+      queryParams.addAll(_queryParams('', 'preview', preview));
+    }
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// 读取协作室图片
+  ///
+  /// 核验协作室成员身份后返回原图。preview 为 true 时只返回预览图。
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] roomId (required):
+  ///
+  /// * [String] imageId (required):
+  ///
+  /// * [String] memberId:
+  ///
+  /// * [bool] preview:
+  Future<MultipartFile?> readRoomImage(String id, String roomId, String imageId, { String? memberId, bool? preview, }) async {
+    final response = await readRoomImageWithHttpInfo(id, roomId, imageId,  memberId: memberId, preview: preview, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'MultipartFile',) as MultipartFile;
+    
+    }
+    return null;
+  }
+
+  /// 确认已处理到指定位置，游标只前进。
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] roomId (required):
+  ///
+  /// * [RoomReceipt] roomReceipt (required):
+  Future<Response> readRoomThroughWithHttpInfo(String id, String roomId, RoomReceipt roomReceipt,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/projects/{id}/rooms/{room_id}/read'
+      .replaceAll('{id}', id)
+      .replaceAll('{room_id}', roomId);
+
+    // ignore: prefer_final_locals
+    Object? postBody = roomReceipt;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// 确认已处理到指定位置，游标只前进。
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] roomId (required):
+  ///
+  /// * [RoomReceipt] roomReceipt (required):
+  Future<RoomOK?> readRoomThrough(String id, String roomId, RoomReceipt roomReceipt,) async {
+    final response = await readRoomThroughWithHttpInfo(id, roomId, roomReceipt,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'RoomOK',) as RoomOK;
     
     }
     return null;
@@ -4742,7 +5903,7 @@ class DefaultApi {
     return null;
   }
 
-  /// Rename
+  /// 编辑工作空间名称与描述
   ///
   /// Note: This method returns the HTTP [Response].
   ///
@@ -4777,14 +5938,14 @@ class DefaultApi {
     );
   }
 
-  /// Rename
+  /// 编辑工作空间名称与描述
   ///
   /// Parameters:
   ///
   /// * [String] id (required):
   ///
   /// * [Named] named (required):
-  Future<Object?> renameApiV1WorkspacesIdPatch(String id, Named named,) async {
+  Future<CreatedWorkspace?> renameApiV1WorkspacesIdPatch(String id, Named named,) async {
     final response = await renameApiV1WorkspacesIdPatchWithHttpInfo(id, named,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
@@ -4793,13 +5954,13 @@ class DefaultApi {
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'Object',) as Object;
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'CreatedWorkspace',) as CreatedWorkspace;
     
     }
     return null;
   }
 
-  /// Rename Project
+  /// 编辑项目名称与描述
   ///
   /// Note: This method returns the HTTP [Response].
   ///
@@ -4834,14 +5995,14 @@ class DefaultApi {
     );
   }
 
-  /// Rename Project
+  /// 编辑项目名称与描述
   ///
   /// Parameters:
   ///
   /// * [String] id (required):
   ///
   /// * [Named] named (required):
-  Future<Object?> renameProjectApiV1ProjectsIdPatch(String id, Named named,) async {
+  Future<ProjectEntry?> renameProjectApiV1ProjectsIdPatch(String id, Named named,) async {
     final response = await renameProjectApiV1ProjectsIdPatchWithHttpInfo(id, named,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
@@ -4850,7 +6011,7 @@ class DefaultApi {
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'Object',) as Object;
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ProjectEntry',) as ProjectEntry;
     
     }
     return null;
@@ -5195,6 +6356,381 @@ class DefaultApi {
     return null;
   }
 
+  /// SSE 发送刷新提示。断线后通过消息接口补读，令牌传 member_id。
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] roomId (required):
+  ///
+  /// * [String] memberId:
+  Future<Response> roomEventsWithHttpInfo(String id, String roomId, { String? memberId, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/projects/{id}/rooms/{room_id}/events'
+      .replaceAll('{id}', id)
+      .replaceAll('{room_id}', roomId);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    if (memberId != null) {
+      queryParams.addAll(_queryParams('', 'member_id', memberId));
+    }
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// SSE 发送刷新提示。断线后通过消息接口补读，令牌传 member_id。
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] roomId (required):
+  ///
+  /// * [String] memberId:
+  Future<String?> roomEvents(String id, String roomId, { String? memberId, }) async {
+    final response = await roomEventsWithHttpInfo(id, roomId,  memberId: memberId, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'String',) as String;
+    
+    }
+    return null;
+  }
+
+  /// 列出已发送的图片
+  ///
+  /// 按消息和图片顺序返回元数据，可按消息序号筛选。不返回图片内容。
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] roomId (required):
+  ///
+  /// * [String] memberId:
+  ///
+  /// * [int] position:
+  Future<Response> roomImagesWithHttpInfo(String id, String roomId, { String? memberId, int? position, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/projects/{id}/rooms/{room_id}/images'
+      .replaceAll('{id}', id)
+      .replaceAll('{room_id}', roomId);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    if (memberId != null) {
+      queryParams.addAll(_queryParams('', 'member_id', memberId));
+    }
+    if (position != null) {
+      queryParams.addAll(_queryParams('', 'position', position));
+    }
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// 列出已发送的图片
+  ///
+  /// 按消息和图片顺序返回元数据，可按消息序号筛选。不返回图片内容。
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] roomId (required):
+  ///
+  /// * [String] memberId:
+  ///
+  /// * [int] position:
+  Future<List<RoomImage>?> roomImages(String id, String roomId, { String? memberId, int? position, }) async {
+    final response = await roomImagesWithHttpInfo(id, roomId,  memberId: memberId, position: position, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      final responseBody = await _decodeBodyBytes(response);
+      return (await apiClient.deserializeAsync(responseBody, 'List<RoomImage>') as List)
+        .cast<RoomImage>()
+        .toList(growable: false);
+
+    }
+    return null;
+  }
+
+  /// 列出成员及在线状态。保留退出者署名。
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] roomId (required):
+  ///
+  /// * [String] memberId:
+  Future<Response> roomMembersWithHttpInfo(String id, String roomId, { String? memberId, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/projects/{id}/rooms/{room_id}/members'
+      .replaceAll('{id}', id)
+      .replaceAll('{room_id}', roomId);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    if (memberId != null) {
+      queryParams.addAll(_queryParams('', 'member_id', memberId));
+    }
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// 列出成员及在线状态。保留退出者署名。
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] roomId (required):
+  ///
+  /// * [String] memberId:
+  Future<List<RoomMember>?> roomMembers(String id, String roomId, { String? memberId, }) async {
+    final response = await roomMembersWithHttpInfo(id, roomId,  memberId: memberId, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      final responseBody = await _decodeBodyBytes(response);
+      return (await apiClient.deserializeAsync(responseBody, 'List<RoomMember>') as List)
+        .cast<RoomMember>()
+        .toList(growable: false);
+
+    }
+    return null;
+  }
+
+  /// 按位置升序读取，每页最多 50 条。省略 after 从已读位置开始，before 向前翻页。wait 为长轮询秒数。读取不推进已读位置。
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] roomId (required):
+  ///
+  /// * [String] memberId:
+  ///
+  /// * [int] after:
+  ///
+  /// * [int] before:
+  ///
+  /// * [int] wait:
+  ///
+  /// * [String] positions:
+  ///   精确回查普通消息序号，不与分页或等待参数共用。
+  Future<Response> roomMessagesWithHttpInfo(String id, String roomId, { String? memberId, int? after, int? before, int? wait, String? positions, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/projects/{id}/rooms/{room_id}/messages'
+      .replaceAll('{id}', id)
+      .replaceAll('{room_id}', roomId);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    if (memberId != null) {
+      queryParams.addAll(_queryParams('', 'member_id', memberId));
+    }
+    if (after != null) {
+      queryParams.addAll(_queryParams('', 'after', after));
+    }
+    if (before != null) {
+      queryParams.addAll(_queryParams('', 'before', before));
+    }
+    if (wait != null) {
+      queryParams.addAll(_queryParams('', 'wait', wait));
+    }
+    if (positions != null) {
+      queryParams.addAll(_queryParams('', 'positions', positions));
+    }
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// 按位置升序读取，每页最多 50 条。省略 after 从已读位置开始，before 向前翻页。wait 为长轮询秒数。读取不推进已读位置。
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] roomId (required):
+  ///
+  /// * [String] memberId:
+  ///
+  /// * [int] after:
+  ///
+  /// * [int] before:
+  ///
+  /// * [int] wait:
+  ///
+  /// * [String] positions:
+  ///   精确回查普通消息序号，不与分页或等待参数共用。
+  Future<RoomPage?> roomMessages(String id, String roomId, { String? memberId, int? after, int? before, int? wait, String? positions, }) async {
+    final response = await roomMessagesWithHttpInfo(id, roomId,  memberId: memberId, after: after, before: before, wait: wait, positions: positions, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'RoomPage',) as RoomPage;
+    
+    }
+    return null;
+  }
+
+  /// 列出项目协作室。令牌可按智能体名称获取独立未读数。
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] name:
+  Future<Response> roomsWithHttpInfo(String id, { String? name, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/projects/{id}/rooms'
+      .replaceAll('{id}', id);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    if (name != null) {
+      queryParams.addAll(_queryParams('', 'name', name));
+    }
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// 列出项目协作室。令牌可按智能体名称获取独立未读数。
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] name:
+  Future<List<Room>?> rooms(String id, { String? name, }) async {
+    final response = await roomsWithHttpInfo(id,  name: name, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      final responseBody = await _decodeBodyBytes(response);
+      return (await apiClient.deserializeAsync(responseBody, 'List<Room>') as List)
+        .cast<Room>()
+        .toList(growable: false);
+
+    }
+    return null;
+  }
+
   /// Rotate
   ///
   /// Note: This method returns the HTTP [Response].
@@ -5396,6 +6932,81 @@ class DefaultApi {
     return null;
   }
 
+  /// 转存到项目附件
+  ///
+  /// 为当前协作室中的已发图片建立独立项目附件，需具备附件上传权限。
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] roomId (required):
+  ///
+  /// * [String] imageId (required):
+  ///
+  /// * [String] memberId:
+  Future<Response> saveRoomImageWithHttpInfo(String id, String roomId, String imageId, { String? memberId, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/projects/{id}/rooms/{room_id}/images/{image_id}/attachment'
+      .replaceAll('{id}', id)
+      .replaceAll('{room_id}', roomId)
+      .replaceAll('{image_id}', imageId);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    if (memberId != null) {
+      queryParams.addAll(_queryParams('', 'member_id', memberId));
+    }
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// 转存到项目附件
+  ///
+  /// 为当前协作室中的已发图片建立独立项目附件，需具备附件上传权限。
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] roomId (required):
+  ///
+  /// * [String] imageId (required):
+  ///
+  /// * [String] memberId:
+  Future<Object?> saveRoomImage(String id, String roomId, String imageId, { String? memberId, }) async {
+    final response = await saveRoomImageWithHttpInfo(id, roomId, imageId,  memberId: memberId, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'Object',) as Object;
+    
+    }
+    return null;
+  }
+
   /// Search
   ///
   /// Note: This method returns the HTTP [Response].
@@ -5413,9 +7024,16 @@ class DefaultApi {
   /// * [String] tag:
   ///
   /// * [String] status:
+  ///   按文章当前状态精确筛选，仅匹配文章及其修订。省略时不指定状态。
+  ///
+  /// * [bool] activeDocumentsOnly:
+  ///   仅保留当前状态为 active 的文章及其修订，不影响待整理备忘和附件。分页前应用，与 status 同时指定时取交集。
   ///
   /// * [int] offset:
-  Future<Response> searchApiV1SearchGetWithHttpInfo(String q, { String? workspaceId, String? projectId, String? kind, String? tag, String? status, int? offset, }) async {
+  ///
+  /// * [String] scope:
+  ///   提供 project_id，auto 在有配置时检索关联知识，否则沿用原项目范围。
+  Future<Response> searchApiV1SearchGetWithHttpInfo(String q, { String? workspaceId, String? projectId, String? kind, String? tag, String? status, bool? activeDocumentsOnly, int? offset, String? scope, }) async {
     // ignore: prefer_const_declarations
     final path = r'/api/v1/search';
 
@@ -5442,8 +7060,14 @@ class DefaultApi {
     if (status != null) {
       queryParams.addAll(_queryParams('', 'status', status));
     }
+    if (activeDocumentsOnly != null) {
+      queryParams.addAll(_queryParams('', 'active_documents_only', activeDocumentsOnly));
+    }
     if (offset != null) {
       queryParams.addAll(_queryParams('', 'offset', offset));
+    }
+    if (scope != null) {
+      queryParams.addAll(_queryParams('', 'scope', scope));
     }
 
     const contentTypes = <String>[];
@@ -5475,10 +7099,17 @@ class DefaultApi {
   /// * [String] tag:
   ///
   /// * [String] status:
+  ///   按文章当前状态精确筛选，仅匹配文章及其修订。省略时不指定状态。
+  ///
+  /// * [bool] activeDocumentsOnly:
+  ///   仅保留当前状态为 active 的文章及其修订，不影响待整理备忘和附件。分页前应用，与 status 同时指定时取交集。
   ///
   /// * [int] offset:
-  Future<List<SearchHit>?> searchApiV1SearchGet(String q, { String? workspaceId, String? projectId, String? kind, String? tag, String? status, int? offset, }) async {
-    final response = await searchApiV1SearchGetWithHttpInfo(q,  workspaceId: workspaceId, projectId: projectId, kind: kind, tag: tag, status: status, offset: offset, );
+  ///
+  /// * [String] scope:
+  ///   提供 project_id，auto 在有配置时检索关联知识，否则沿用原项目范围。
+  Future<List<SearchHit>?> searchApiV1SearchGet(String q, { String? workspaceId, String? projectId, String? kind, String? tag, String? status, bool? activeDocumentsOnly, int? offset, String? scope, }) async {
+    final response = await searchApiV1SearchGetWithHttpInfo(q,  workspaceId: workspaceId, projectId: projectId, kind: kind, tag: tag, status: status, activeDocumentsOnly: activeDocumentsOnly, offset: offset, scope: scope, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
@@ -5537,6 +7168,68 @@ class DefaultApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'Object',) as Object;
+    
+    }
+    return null;
+  }
+
+  /// 令牌传 member_id。同一身份重试必须沿用 operation_id 和消息内容。
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] roomId (required):
+  ///
+  /// * [RoomPost] roomPost (required):
+  Future<Response> sendRoomMessageWithHttpInfo(String id, String roomId, RoomPost roomPost,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/projects/{id}/rooms/{room_id}/messages'
+      .replaceAll('{id}', id)
+      .replaceAll('{room_id}', roomId);
+
+    // ignore: prefer_final_locals
+    Object? postBody = roomPost;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// 令牌传 member_id。同一身份重试必须沿用 operation_id 和消息内容。
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] roomId (required):
+  ///
+  /// * [RoomPost] roomPost (required):
+  Future<RoomMessage?> sendRoomMessage(String id, String roomId, RoomPost roomPost,) async {
+    final response = await sendRoomMessageWithHttpInfo(id, roomId, roomPost,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'RoomMessage',) as RoomMessage;
     
     }
     return null;
@@ -5638,6 +7331,229 @@ class DefaultApi {
     }
   }
 
+  /// 佩戴或卸下已获得的头像框
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [AvatarFrame] avatarFrame (required):
+  Future<Response> setAvatarFrameWithHttpInfo(AvatarFrame avatarFrame,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/auth/me/avatar-frame';
+
+    // ignore: prefer_final_locals
+    Object? postBody = avatarFrame;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'PUT',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// 佩戴或卸下已获得的头像框
+  ///
+  /// Parameters:
+  ///
+  /// * [AvatarFrame] avatarFrame (required):
+  Future<AvatarFrame?> setAvatarFrame(AvatarFrame avatarFrame,) async {
+    final response = await setAvatarFrameWithHttpInfo(avatarFrame,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'AvatarFrame',) as AvatarFrame;
+    
+    }
+    return null;
+  }
+
+  /// 设置或取消当前登录成员在此空间的默认显示项目
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [DefaultProject] defaultProject (required):
+  Future<Response> setDefaultProjectWithHttpInfo(String id, DefaultProject defaultProject,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/workspaces/{id}/default-project'
+      .replaceAll('{id}', id);
+
+    // ignore: prefer_final_locals
+    Object? postBody = defaultProject;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'PUT',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// 设置或取消当前登录成员在此空间的默认显示项目
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [DefaultProject] defaultProject (required):
+  Future<Success?> setDefaultProject(String id, DefaultProject defaultProject,) async {
+    final response = await setDefaultProjectWithHttpInfo(id, defaultProject,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'Success',) as Success;
+    
+    }
+    return null;
+  }
+
+  /// 设置或取消当前登录成员的默认工作空间
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [DefaultWorkspace] defaultWorkspace (required):
+  Future<Response> setDefaultWorkspaceWithHttpInfo(String id, DefaultWorkspace defaultWorkspace,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/workspaces/{id}/default'
+      .replaceAll('{id}', id);
+
+    // ignore: prefer_final_locals
+    Object? postBody = defaultWorkspace;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'PUT',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// 设置或取消当前登录成员的默认工作空间
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [DefaultWorkspace] defaultWorkspace (required):
+  Future<Success?> setDefaultWorkspace(String id, DefaultWorkspace defaultWorkspace,) async {
+    final response = await setDefaultWorkspaceWithHttpInfo(id, defaultWorkspace,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'Success',) as Success;
+    
+    }
+    return null;
+  }
+
+  /// 空间所有者配置共享或按版本取消。all 的项目列表为排除项，selected 为指定对象。
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [SharingRule] sharingRule (required):
+  Future<Response> setSharingWithHttpInfo(String id, SharingRule sharingRule,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/projects/{id}/knowledge-sharing'
+      .replaceAll('{id}', id);
+
+    // ignore: prefer_final_locals
+    Object? postBody = sharingRule;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// 空间所有者配置共享或按版本取消。all 的项目列表为排除项，selected 为指定对象。
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [SharingRule] sharingRule (required):
+  Future<Object?> setSharing(String id, SharingRule sharingRule,) async {
+    final response = await setSharingWithHttpInfo(id, sharingRule,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'Object',) as Object;
+    
+    }
+    return null;
+  }
+
   /// Setup
   ///
   /// Note: This method returns the HTTP [Response].
@@ -5696,6 +7612,64 @@ class DefaultApi {
     return null;
   }
 
+  /// 在消费项目上下文中读取仍然适用的关联文章。
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] documentId (required):
+  Future<Response> sharedDocumentWithHttpInfo(String id, String documentId,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/projects/{id}/shared/{document_id}'
+      .replaceAll('{id}', id)
+      .replaceAll('{document_id}', documentId);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// 在消费项目上下文中读取仍然适用的关联文章。
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] documentId (required):
+  Future<DocumentEntry?> sharedDocument(String id, String documentId,) async {
+    final response = await sharedDocumentWithHttpInfo(id, documentId,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DocumentEntry',) as DocumentEntry;
+    
+    }
+    return null;
+  }
+
   /// Shared File
   ///
   /// Note: This method returns the HTTP [Response].
@@ -5707,7 +7681,10 @@ class DefaultApi {
   /// * [String] xShareToken (required):
   ///
   /// * [String] xShareProof (required):
-  Future<Response> sharedFileApiV1PublicFilesIdGetWithHttpInfo(String id, String xShareToken, String xShareProof,) async {
+  ///
+  /// * [int] preview:
+  ///   正文预览最大宽度，静态图片按需缩小为 WebP，动画或无法转换时返回原文件。省略时获取原件。
+  Future<Response> sharedFileApiV1PublicFilesIdGetWithHttpInfo(String id, String xShareToken, String xShareProof, { int? preview, }) async {
     // ignore: prefer_const_declarations
     final path = r'/api/v1/public/files/{id}'
       .replaceAll('{id}', id);
@@ -5718,6 +7695,10 @@ class DefaultApi {
     final queryParams = <QueryParam>[];
     final headerParams = <String, String>{};
     final formParams = <String, String>{};
+
+    if (preview != null) {
+      queryParams.addAll(_queryParams('', 'preview', preview));
+    }
 
     headerParams[r'x-share-token'] = parameterToString(xShareToken);
     headerParams[r'x-share-proof'] = parameterToString(xShareProof);
@@ -5745,8 +7726,11 @@ class DefaultApi {
   /// * [String] xShareToken (required):
   ///
   /// * [String] xShareProof (required):
-  Future<Object?> sharedFileApiV1PublicFilesIdGet(String id, String xShareToken, String xShareProof,) async {
-    final response = await sharedFileApiV1PublicFilesIdGetWithHttpInfo(id, xShareToken, xShareProof,);
+  ///
+  /// * [int] preview:
+  ///   正文预览最大宽度，静态图片按需缩小为 WebP，动画或无法转换时返回原文件。省略时获取原件。
+  Future<Object?> sharedFileApiV1PublicFilesIdGet(String id, String xShareToken, String xShareProof, { int? preview, }) async {
+    final response = await sharedFileApiV1PublicFilesIdGetWithHttpInfo(id, xShareToken, xShareProof,  preview: preview, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
@@ -5755,6 +7739,59 @@ class DefaultApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'Object',) as Object;
+    
+    }
+    return null;
+  }
+
+  /// 查看适用来源与待复核提醒，空间所有者另可查看配置。
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  Future<Response> sharingWithHttpInfo(String id,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/projects/{id}/knowledge-sharing'
+      .replaceAll('{id}', id);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// 查看适用来源与待复核提醒，空间所有者另可查看配置。
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  Future<SharingState?> sharing(String id,) async {
+    final response = await sharingWithHttpInfo(id,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SharingState',) as SharingState;
     
     }
     return null;
@@ -6184,6 +8221,64 @@ class DefaultApi {
     return null;
   }
 
+  /// 恢复协作室讨论，权限与归档相同。
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] roomId (required):
+  Future<Response> unarchiveRoomWithHttpInfo(String id, String roomId,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/projects/{id}/rooms/{room_id}/unarchive'
+      .replaceAll('{id}', id)
+      .replaceAll('{room_id}', roomId);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// 恢复协作室讨论，权限与归档相同。
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] roomId (required):
+  Future<RoomOK?> unarchiveRoom(String id, String roomId,) async {
+    final response = await unarchiveRoomWithHttpInfo(id, roomId,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'RoomOK',) as RoomOK;
+    
+    }
+    return null;
+  }
+
   /// Update
   ///
   /// 已有文章必须提交 base_revision_id。会话存在本人草稿时同时提供 draft_id 和 draft_version。PATCH 成功原子消费，PUT 返回新版本。访问令牌不能使用草稿。
@@ -6522,6 +8617,90 @@ class DefaultApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'AttachmentEntry',) as AttachmentEntry;
+    
+    }
+    return null;
+  }
+
+  /// 上传协作室待发图片
+  ///
+  /// 上传一张原图。待发图片仅可由上传成员在当前协作室发送，超过 24 小时未发送会过期。
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] roomId (required):
+  ///
+  /// * [MultipartFile] file (required):
+  ///
+  /// * [String] memberId:
+  Future<Response> uploadRoomImageWithHttpInfo(String id, String roomId, MultipartFile file, { String? memberId, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/projects/{id}/rooms/{room_id}/images'
+      .replaceAll('{id}', id)
+      .replaceAll('{room_id}', roomId);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    if (memberId != null) {
+      queryParams.addAll(_queryParams('', 'member_id', memberId));
+    }
+
+    const contentTypes = <String>['multipart/form-data'];
+
+    bool hasFields = false;
+    final mp = MultipartRequest('POST', Uri.parse(path));
+    if (file != null) {
+      hasFields = true;
+      mp.fields[r'file'] = file.field;
+      mp.files.add(file);
+    }
+    if (hasFields) {
+      postBody = mp;
+    }
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// 上传协作室待发图片
+  ///
+  /// 上传一张原图。待发图片仅可由上传成员在当前协作室发送，超过 24 小时未发送会过期。
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] roomId (required):
+  ///
+  /// * [MultipartFile] file (required):
+  ///
+  /// * [String] memberId:
+  Future<RoomImage?> uploadRoomImage(String id, String roomId, MultipartFile file, { String? memberId, }) async {
+    final response = await uploadRoomImageWithHttpInfo(id, roomId, file,  memberId: memberId, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'RoomImage',) as RoomImage;
     
     }
     return null;

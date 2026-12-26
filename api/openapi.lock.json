@@ -1,9 +1,9 @@
 {
   "source": "backend/openapi.json",
-  "commit": "b3f36b1bc940ac4809e1fc072f6e4ec02bbf7ba1",
-  "infoVersion": "0.2.0",
+  "commit": "e808c279781065967c0ceb5869772e94bd7a743a",
+  "infoVersion": "0.7.0",
   "openapi": "3.1.0",
-  "sha256": "6d252b6abd9a15dbee9c80a5ebfe8cec30ea672112974cbb2be36c71e65b3f26",
+  "sha256": "7d0e5fe8ec3f76b547de036e3aa857491d30ddf07b924ae867ddd4f0fc5ae061",
   "configVersion": 1,
   "generator": {
     "version": "7.22.0",

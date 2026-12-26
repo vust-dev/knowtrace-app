@@ -13,6 +13,7 @@ part of openapi.api;
 class Save {
   /// Returns a new [Save] instance.
   Save({
+    this.baseFolderId,
     this.baseRevisionId,
     this.changeSummary = '',
     this.content = '',
@@ -24,6 +25,8 @@ class Save {
     this.tags = const [],
     required this.title,
   });
+
+  String? baseFolderId;
 
   String? baseRevisionId;
 
@@ -47,6 +50,7 @@ class Save {
 
   @override
   bool operator ==(Object other) => identical(this, other) || other is Save &&
+    other.baseFolderId == baseFolderId &&
     other.baseRevisionId == baseRevisionId &&
     other.changeSummary == changeSummary &&
     other.content == content &&
@@ -61,6 +65,7 @@ class Save {
   @override
   int get hashCode =>
     // ignore: unnecessary_parenthesis
+    (baseFolderId == null ? 0 : baseFolderId!.hashCode) +
     (baseRevisionId == null ? 0 : baseRevisionId!.hashCode) +
     (changeSummary.hashCode) +
     (content.hashCode) +
@@ -73,10 +78,15 @@ class Save {
     (title.hashCode);
 
   @override
-  String toString() => 'Save[baseRevisionId=$baseRevisionId, changeSummary=$changeSummary, content=$content, effectiveAt=$effectiveAt, folderId=$folderId, links=$links, productVersion=$productVersion, status=$status, tags=$tags, title=$title]';
+  String toString() => 'Save[baseFolderId=$baseFolderId, baseRevisionId=$baseRevisionId, changeSummary=$changeSummary, content=$content, effectiveAt=$effectiveAt, folderId=$folderId, links=$links, productVersion=$productVersion, status=$status, tags=$tags, title=$title]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
+    if (this.baseFolderId != null) {
+      json[r'base_folder_id'] = this.baseFolderId;
+    } else {
+      json[r'base_folder_id'] = null;
+    }
     if (this.baseRevisionId != null) {
       json[r'base_revision_id'] = this.baseRevisionId;
     } else {
@@ -123,6 +133,7 @@ class Save {
       }());
 
       return Save(
+        baseFolderId: mapValueOfType<String>(json, r'base_folder_id'),
         baseRevisionId: mapValueOfType<String>(json, r'base_revision_id'),
         changeSummary: mapValueOfType<String>(json, r'change_summary') ?? '',
         content: mapValueOfType<String>(json, r'content') ?? '',

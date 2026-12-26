@@ -208,8 +208,12 @@ class ApiClient {
           return AuditRecord.fromJson(value);
         case 'AuditRecordContext':
           return AuditRecordContext.fromJson(value);
+        case 'AuthorizedProject':
+          return AuthorizedProject.fromJson(value);
         case 'Avatar':
           return Avatar.fromJson(value);
+        case 'AvatarFrame':
+          return AvatarFrame.fromJson(value);
         case 'BackupSettings':
           return BackupSettings.fromJson(value);
         case 'BadgeReceipt':
@@ -230,6 +234,8 @@ class ApiClient {
           return ContextEvent.fromJson(value);
         case 'ContextResult':
           return ContextResult.fromJson(value);
+        case 'ContributionProfile200Response':
+          return ContributionProfile200Response.fromJson(value);
         case 'Convert':
           return Convert.fromJson(value);
         case 'CreateAnnotation':
@@ -240,14 +246,24 @@ class ApiClient {
           return CreatedWorkspace.fromJson(value);
         case 'Credentials':
           return Credentials.fromJson(value);
+        case 'DefaultProject':
+          return DefaultProject.fromJson(value);
+        case 'DefaultWorkspace':
+          return DefaultWorkspace.fromJson(value);
         case 'DeleteAnnotation':
           return DeleteAnnotation.fromJson(value);
+        case 'DeleteNoteApiV1MemosIdDelete200Response':
+          return DeleteNoteApiV1MemosIdDelete200Response.fromJson(value);
         case 'Deletion':
           return Deletion.fromJson(value);
         case 'DeletionPreview':
           return DeletionPreview.fromJson(value);
         case 'DocumentEntry':
           return DocumentEntry.fromJson(value);
+        case 'DocumentEntryReferenceImpactInner':
+          return DocumentEntryReferenceImpactInner.fromJson(value);
+        case 'DocumentExport':
+          return DocumentExport.fromJson(value);
         case 'DocumentReference':
           return DocumentReference.fromJson(value);
         case 'DraftEntry':
@@ -270,6 +286,20 @@ class ApiClient {
           return HandoverSpace.fromJson(value);
         case 'HealthResult':
           return HealthResult.fromJson(value);
+        case 'IdentityApiV1TokensCurrentGet200Response':
+          return IdentityApiV1TokensCurrentGet200Response.fromJson(value);
+        case 'IdentityApiV1TokensCurrentGet200ResponseWorkspacesInner':
+          return IdentityApiV1TokensCurrentGet200ResponseWorkspacesInner.fromJson(value);
+        case 'InstanceStatistics':
+          return InstanceStatistics.fromJson(value);
+        case 'InstanceStatisticsCounts':
+          return InstanceStatisticsCounts.fromJson(value);
+        case 'InstanceStatisticsProjectsInner':
+          return InstanceStatisticsProjectsInner.fromJson(value);
+        case 'InstanceStatisticsStorage':
+          return InstanceStatisticsStorage.fromJson(value);
+        case 'KnowledgeSource':
+          return KnowledgeSource.fromJson(value);
         case 'Limits':
           return Limits.fromJson(value);
         case 'Link':
@@ -286,6 +316,8 @@ class ApiClient {
           return Note.fromJson(value);
         case 'Password':
           return Password.fromJson(value);
+        case 'PersonalActivityEntry':
+          return PersonalActivityEntry.fromJson(value);
         case 'PersonalAnnotation':
           return PersonalAnnotation.fromJson(value);
         case 'ProfileSummary':
@@ -318,6 +350,34 @@ class ApiClient {
           return RevisionEntry.fromJson(value);
         case 'RoleInput':
           return RoleInput.fromJson(value);
+        case 'Room':
+          return Room.fromJson(value);
+        case 'RoomCreate':
+          return RoomCreate.fromJson(value);
+        case 'RoomIdentity':
+          return RoomIdentity.fromJson(value);
+        case 'RoomImage':
+          return RoomImage.fromJson(value);
+        case 'RoomJoin':
+          return RoomJoin.fromJson(value);
+        case 'RoomMember':
+          return RoomMember.fromJson(value);
+        case 'RoomMessage':
+          return RoomMessage.fromJson(value);
+        case 'RoomOK':
+          return RoomOK.fromJson(value);
+        case 'RoomPage':
+          return RoomPage.fromJson(value);
+        case 'RoomPost':
+          return RoomPost.fromJson(value);
+        case 'RoomPublish':
+          return RoomPublish.fromJson(value);
+        case 'RoomReceipt':
+          return RoomReceipt.fromJson(value);
+        case 'RoomReference':
+          return RoomReference.fromJson(value);
+        case 'RoomReferenceInput':
+          return RoomReferenceInput.fromJson(value);
         case 'Save':
           return Save.fromJson(value);
         case 'SearchHit':
@@ -328,6 +388,12 @@ class ApiClient {
           return ShareAuditContext.fromJson(value);
         case 'Sharing':
           return Sharing.fromJson(value);
+        case 'SharingRule':
+          return SharingRule.fromJson(value);
+        case 'SharingState':
+          return SharingState.fromJson(value);
+        case 'SharingStateNoticesInner':
+          return SharingStateNoticesInner.fromJson(value);
         case 'StartupStatus':
           return StartupStatus.fromJson(value);
         case 'Success':
@@ -340,6 +406,8 @@ class ApiClient {
           return TokenUpdate.fromJson(value);
         case 'TransferProject':
           return TransferProject.fromJson(value);
+        case 'TreeMove':
+          return TreeMove.fromJson(value);
         case 'Visit':
           return Visit.fromJson(value);
         case 'WorkspaceEntry':

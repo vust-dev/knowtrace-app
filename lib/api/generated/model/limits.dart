@@ -25,6 +25,7 @@ class Limits {
     this.referenceNewTab,
     this.rejectWeakPasswords,
     this.sessionExpireHours,
+    this.shareBrandingEnabled,
   });
 
   List<String> attachmentExtensions;
@@ -125,6 +126,14 @@ class Limits {
   ///
   int? sessionExpireHours;
 
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  bool? shareBrandingEnabled;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is Limits &&
     _deepEquality.equals(other.attachmentExtensions, attachmentExtensions) &&
@@ -138,7 +147,8 @@ class Limits {
     other.publicUrl == publicUrl &&
     other.referenceNewTab == referenceNewTab &&
     other.rejectWeakPasswords == rejectWeakPasswords &&
-    other.sessionExpireHours == sessionExpireHours;
+    other.sessionExpireHours == sessionExpireHours &&
+    other.shareBrandingEnabled == shareBrandingEnabled;
 
   @override
   int get hashCode =>
@@ -154,10 +164,11 @@ class Limits {
     (publicUrl == null ? 0 : publicUrl!.hashCode) +
     (referenceNewTab == null ? 0 : referenceNewTab!.hashCode) +
     (rejectWeakPasswords == null ? 0 : rejectWeakPasswords!.hashCode) +
-    (sessionExpireHours == null ? 0 : sessionExpireHours!.hashCode);
+    (sessionExpireHours == null ? 0 : sessionExpireHours!.hashCode) +
+    (shareBrandingEnabled == null ? 0 : shareBrandingEnabled!.hashCode);
 
   @override
-  String toString() => 'Limits[attachmentExtensions=$attachmentExtensions, badgesEnabled=$badgesEnabled, feedbackEnabled=$feedbackEnabled, festivalsEnabled=$festivalsEnabled, maxShareDays=$maxShareDays, maxUploadSizeMb=$maxUploadSizeMb, minPasswordLength=$minPasswordLength, profilesEnabled=$profilesEnabled, publicUrl=$publicUrl, referenceNewTab=$referenceNewTab, rejectWeakPasswords=$rejectWeakPasswords, sessionExpireHours=$sessionExpireHours]';
+  String toString() => 'Limits[attachmentExtensions=$attachmentExtensions, badgesEnabled=$badgesEnabled, feedbackEnabled=$feedbackEnabled, festivalsEnabled=$festivalsEnabled, maxShareDays=$maxShareDays, maxUploadSizeMb=$maxUploadSizeMb, minPasswordLength=$minPasswordLength, profilesEnabled=$profilesEnabled, publicUrl=$publicUrl, referenceNewTab=$referenceNewTab, rejectWeakPasswords=$rejectWeakPasswords, sessionExpireHours=$sessionExpireHours, shareBrandingEnabled=$shareBrandingEnabled]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -217,6 +228,11 @@ class Limits {
     } else {
       json[r'session_expire_hours'] = null;
     }
+    if (this.shareBrandingEnabled != null) {
+      json[r'share_branding_enabled'] = this.shareBrandingEnabled;
+    } else {
+      json[r'share_branding_enabled'] = null;
+    }
     return json;
   }
 
@@ -249,6 +265,7 @@ class Limits {
         referenceNewTab: mapValueOfType<bool>(json, r'reference_new_tab'),
         rejectWeakPasswords: mapValueOfType<bool>(json, r'reject_weak_passwords'),
         sessionExpireHours: mapValueOfType<int>(json, r'session_expire_hours'),
+        shareBrandingEnabled: mapValueOfType<bool>(json, r'share_branding_enabled'),
       );
     }
     return null;

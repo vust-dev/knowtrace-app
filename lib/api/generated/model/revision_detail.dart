@@ -20,6 +20,7 @@ class RevisionDetail {
     required this.documentId,
     required this.effectiveAt,
     required this.id,
+    this.imageSizes = const {},
     required this.productVersion,
     required this.restoredFromRevisionId,
     required this.revisionNumber,
@@ -40,6 +41,9 @@ class RevisionDetail {
 
   String id;
 
+  /// 正文附件 ID 到原图 [宽, 高] 的映射，单位为像素。未提供尺寸时按实际图片展示。
+  Map<String, List<int>> imageSizes;
+
   String productVersion;
 
   String? restoredFromRevisionId;
@@ -57,6 +61,7 @@ class RevisionDetail {
     other.documentId == documentId &&
     other.effectiveAt == effectiveAt &&
     other.id == id &&
+    _deepEquality.equals(other.imageSizes, imageSizes) &&
     other.productVersion == productVersion &&
     other.restoredFromRevisionId == restoredFromRevisionId &&
     other.revisionNumber == revisionNumber &&
@@ -72,13 +77,14 @@ class RevisionDetail {
     (documentId.hashCode) +
     (effectiveAt == null ? 0 : effectiveAt!.hashCode) +
     (id.hashCode) +
+    (imageSizes.hashCode) +
     (productVersion.hashCode) +
     (restoredFromRevisionId == null ? 0 : restoredFromRevisionId!.hashCode) +
     (revisionNumber.hashCode) +
     (title.hashCode);
 
   @override
-  String toString() => 'RevisionDetail[changeSummary=$changeSummary, content=$content, createdAt=$createdAt, createdBy=$createdBy, documentId=$documentId, effectiveAt=$effectiveAt, id=$id, productVersion=$productVersion, restoredFromRevisionId=$restoredFromRevisionId, revisionNumber=$revisionNumber, title=$title]';
+  String toString() => 'RevisionDetail[changeSummary=$changeSummary, content=$content, createdAt=$createdAt, createdBy=$createdBy, documentId=$documentId, effectiveAt=$effectiveAt, id=$id, imageSizes=$imageSizes, productVersion=$productVersion, restoredFromRevisionId=$restoredFromRevisionId, revisionNumber=$revisionNumber, title=$title]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -93,6 +99,7 @@ class RevisionDetail {
       json[r'effective_at'] = null;
     }
       json[r'id'] = this.id;
+      json[r'image_sizes'] = this.imageSizes;
       json[r'product_version'] = this.productVersion;
     if (this.restoredFromRevisionId != null) {
       json[r'restored_from_revision_id'] = this.restoredFromRevisionId;
@@ -146,6 +153,9 @@ class RevisionDetail {
         documentId: mapValueOfType<String>(json, r'document_id')!,
         effectiveAt: mapValueOfType<String>(json, r'effective_at'),
         id: mapValueOfType<String>(json, r'id')!,
+        imageSizes: json[r'image_sizes'] == null
+          ? const {}
+            : (json[r'image_sizes'] as Map<String, dynamic>).map((k, v) => MapEntry(k, v == null ? const <int>[] : (v as List).cast<int>())),
         productVersion: mapValueOfType<String>(json, r'product_version')!,
         restoredFromRevisionId: mapValueOfType<String>(json, r'restored_from_revision_id'),
         revisionNumber: mapValueOfType<int>(json, r'revision_number')!,

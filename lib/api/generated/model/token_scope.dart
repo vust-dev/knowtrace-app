@@ -31,10 +31,15 @@ class TokenScope {
   static const docColonDelete = TokenScope._(r'doc:delete');
   static const folderColonManage = TokenScope._(r'folder:manage');
   static const memoColonManage = TokenScope._(r'memo:manage');
+  static const memoColonDelete = TokenScope._(r'memo:delete');
+  static const docColonImage = TokenScope._(r'doc:image');
   static const attachmentColonUpload = TokenScope._(r'attachment:upload');
   static const annotationColonRead = TokenScope._(r'annotation:read');
   static const annotationColonManage = TokenScope._(r'annotation:manage');
   static const contextColonManage = TokenScope._(r'context:manage');
+  static const roomColonRead = TokenScope._(r'room:read');
+  static const roomColonSend = TokenScope._(r'room:send');
+  static const roomColonManage = TokenScope._(r'room:manage');
 
   /// List of all possible values in this [enum][TokenScope].
   static const values = <TokenScope>[
@@ -46,10 +51,15 @@ class TokenScope {
     docColonDelete,
     folderColonManage,
     memoColonManage,
+    memoColonDelete,
+    docColonImage,
     attachmentColonUpload,
     annotationColonRead,
     annotationColonManage,
     contextColonManage,
+    roomColonRead,
+    roomColonSend,
+    roomColonManage,
   ];
 
   static TokenScope? fromJson(dynamic value) => TokenScopeTypeTransformer().decode(value);
@@ -96,10 +106,15 @@ class TokenScopeTypeTransformer {
         case r'doc:delete': return TokenScope.docColonDelete;
         case r'folder:manage': return TokenScope.folderColonManage;
         case r'memo:manage': return TokenScope.memoColonManage;
+        case r'memo:delete': return TokenScope.memoColonDelete;
+        case r'doc:image': return TokenScope.docColonImage;
         case r'attachment:upload': return TokenScope.attachmentColonUpload;
         case r'annotation:read': return TokenScope.annotationColonRead;
         case r'annotation:manage': return TokenScope.annotationColonManage;
         case r'context:manage': return TokenScope.contextColonManage;
+        case r'room:read': return TokenScope.roomColonRead;
+        case r'room:send': return TokenScope.roomColonSend;
+        case r'room:manage': return TokenScope.roomColonManage;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');

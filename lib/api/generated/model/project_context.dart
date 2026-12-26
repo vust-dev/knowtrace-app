@@ -22,6 +22,7 @@ class ProjectContext {
     this.omitted = const [],
     required this.projectId,
     this.removed = const [],
+    this.shared,
   });
 
   bool canManage;
@@ -50,6 +51,14 @@ class ProjectContext {
 
   List<String> removed;
 
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  bool? shared;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is ProjectContext &&
     other.canManage == canManage &&
@@ -60,7 +69,8 @@ class ProjectContext {
     other.nextCursor == nextCursor &&
     _deepEquality.equals(other.omitted, omitted) &&
     other.projectId == projectId &&
-    _deepEquality.equals(other.removed, removed);
+    _deepEquality.equals(other.removed, removed) &&
+    other.shared == shared;
 
   @override
   int get hashCode =>
@@ -73,10 +83,11 @@ class ProjectContext {
     (nextCursor == null ? 0 : nextCursor!.hashCode) +
     (omitted.hashCode) +
     (projectId.hashCode) +
-    (removed.hashCode);
+    (removed.hashCode) +
+    (shared == null ? 0 : shared!.hashCode);
 
   @override
-  String toString() => 'ProjectContext[canManage=$canManage, complete=$complete, configVersion=$configVersion, entries=$entries, memoryVersion=$memoryVersion, nextCursor=$nextCursor, omitted=$omitted, projectId=$projectId, removed=$removed]';
+  String toString() => 'ProjectContext[canManage=$canManage, complete=$complete, configVersion=$configVersion, entries=$entries, memoryVersion=$memoryVersion, nextCursor=$nextCursor, omitted=$omitted, projectId=$projectId, removed=$removed, shared=$shared]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -93,6 +104,11 @@ class ProjectContext {
       json[r'omitted'] = this.omitted;
       json[r'project_id'] = this.projectId;
       json[r'removed'] = this.removed;
+    if (this.shared != null) {
+      json[r'shared'] = this.shared;
+    } else {
+      json[r'shared'] = null;
+    }
     return json;
   }
 
@@ -140,6 +156,7 @@ class ProjectContext {
         removed: json[r'removed'] is Iterable
             ? (json[r'removed'] as Iterable).cast<String>().toList(growable: false)
             : const [],
+        shared: mapValueOfType<bool>(json, r'shared'),
       );
     }
     return null;

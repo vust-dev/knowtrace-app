@@ -27,6 +27,7 @@ class ArticleDetail {
     required this.effectiveAt,
     required this.folderId,
     required this.id,
+    this.imageSizes = const {},
     this.links = const [],
     required this.productVersion,
     required this.projectId,
@@ -65,6 +66,9 @@ class ArticleDetail {
 
   String id;
 
+  /// 正文附件 ID 到原图 [宽, 高] 的映射，单位为像素。未提供尺寸时按实际图片展示。
+  Map<String, List<int>> imageSizes;
+
   List<Link> links;
 
   String productVersion;
@@ -97,6 +101,7 @@ class ArticleDetail {
     other.effectiveAt == effectiveAt &&
     other.folderId == folderId &&
     other.id == id &&
+    _deepEquality.equals(other.imageSizes, imageSizes) &&
     _deepEquality.equals(other.links, links) &&
     other.productVersion == productVersion &&
     other.projectId == projectId &&
@@ -123,6 +128,7 @@ class ArticleDetail {
     (effectiveAt == null ? 0 : effectiveAt!.hashCode) +
     (folderId == null ? 0 : folderId!.hashCode) +
     (id.hashCode) +
+    (imageSizes.hashCode) +
     (links.hashCode) +
     (productVersion.hashCode) +
     (projectId.hashCode) +
@@ -133,7 +139,7 @@ class ArticleDetail {
     (updatedAt.hashCode);
 
   @override
-  String toString() => 'ArticleDetail[author=$author, avatar=$avatar, backlinks=$backlinks, changeSummary=$changeSummary, content=$content, createdAt=$createdAt, createdBy=$createdBy, currentRevisionId=$currentRevisionId, deletedAt=$deletedAt, draft=$draft, draftMeta=$draftMeta, effectiveAt=$effectiveAt, folderId=$folderId, id=$id, links=$links, productVersion=$productVersion, projectId=$projectId, revisionNumber=$revisionNumber, status=$status, tags=$tags, title=$title, updatedAt=$updatedAt]';
+  String toString() => 'ArticleDetail[author=$author, avatar=$avatar, backlinks=$backlinks, changeSummary=$changeSummary, content=$content, createdAt=$createdAt, createdBy=$createdBy, currentRevisionId=$currentRevisionId, deletedAt=$deletedAt, draft=$draft, draftMeta=$draftMeta, effectiveAt=$effectiveAt, folderId=$folderId, id=$id, imageSizes=$imageSizes, links=$links, productVersion=$productVersion, projectId=$projectId, revisionNumber=$revisionNumber, status=$status, tags=$tags, title=$title, updatedAt=$updatedAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -175,6 +181,7 @@ class ArticleDetail {
       json[r'folder_id'] = null;
     }
       json[r'id'] = this.id;
+      json[r'image_sizes'] = this.imageSizes;
       json[r'links'] = this.links;
       json[r'product_version'] = this.productVersion;
       json[r'project_id'] = this.projectId;
@@ -249,6 +256,9 @@ class ArticleDetail {
         effectiveAt: mapValueOfType<String>(json, r'effective_at'),
         folderId: mapValueOfType<String>(json, r'folder_id'),
         id: mapValueOfType<String>(json, r'id')!,
+        imageSizes: json[r'image_sizes'] == null
+          ? const {}
+            : (json[r'image_sizes'] as Map<String, dynamic>).map((k, v) => MapEntry(k, v == null ? const <int>[] : (v as List).cast<int>())),
         links: Link.listFromJson(json[r'links']),
         productVersion: mapValueOfType<String>(json, r'product_version')!,
         projectId: mapValueOfType<String>(json, r'project_id')!,

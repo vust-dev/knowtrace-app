@@ -15,7 +15,9 @@ class ProjectEntry {
   ProjectEntry({
     required this.createdAt,
     required this.deletedAt,
+    this.description,
     required this.id,
+    this.isDefault,
     required this.name,
     required this.workspaceId,
   });
@@ -24,7 +26,25 @@ class ProjectEntry {
 
   String? deletedAt;
 
+  /// 空间所有者维护的纯文本描述，未填写时为空字符串。
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  String? description;
+
   String id;
+
+  /// 空间项目列表中，仅表示当前登录成员的默认显示偏好。
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  bool? isDefault;
 
   String name;
 
@@ -34,7 +54,9 @@ class ProjectEntry {
   bool operator ==(Object other) => identical(this, other) || other is ProjectEntry &&
     other.createdAt == createdAt &&
     other.deletedAt == deletedAt &&
+    other.description == description &&
     other.id == id &&
+    other.isDefault == isDefault &&
     other.name == name &&
     other.workspaceId == workspaceId;
 
@@ -43,12 +65,14 @@ class ProjectEntry {
     // ignore: unnecessary_parenthesis
     (createdAt.hashCode) +
     (deletedAt == null ? 0 : deletedAt!.hashCode) +
+    (description == null ? 0 : description!.hashCode) +
     (id.hashCode) +
+    (isDefault == null ? 0 : isDefault!.hashCode) +
     (name.hashCode) +
     (workspaceId.hashCode);
 
   @override
-  String toString() => 'ProjectEntry[createdAt=$createdAt, deletedAt=$deletedAt, id=$id, name=$name, workspaceId=$workspaceId]';
+  String toString() => 'ProjectEntry[createdAt=$createdAt, deletedAt=$deletedAt, description=$description, id=$id, isDefault=$isDefault, name=$name, workspaceId=$workspaceId]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -58,7 +82,17 @@ class ProjectEntry {
     } else {
       json[r'deleted_at'] = null;
     }
+    if (this.description != null) {
+      json[r'description'] = this.description;
+    } else {
+      json[r'description'] = null;
+    }
       json[r'id'] = this.id;
+    if (this.isDefault != null) {
+      json[r'is_default'] = this.isDefault;
+    } else {
+      json[r'is_default'] = null;
+    }
       json[r'name'] = this.name;
       json[r'workspace_id'] = this.workspaceId;
     return json;
@@ -90,7 +124,9 @@ class ProjectEntry {
       return ProjectEntry(
         createdAt: mapValueOfType<String>(json, r'created_at')!,
         deletedAt: mapValueOfType<String>(json, r'deleted_at'),
+        description: mapValueOfType<String>(json, r'description'),
         id: mapValueOfType<String>(json, r'id')!,
+        isDefault: mapValueOfType<bool>(json, r'is_default'),
         name: mapValueOfType<String>(json, r'name')!,
         workspaceId: mapValueOfType<String>(json, r'workspace_id')!,
       );

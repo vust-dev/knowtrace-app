@@ -17,6 +17,7 @@ class StartupStatus {
     required this.festivalsEnabled,
     required this.initialized,
     required this.serverTime,
+    required this.shareBrandingEnabled,
   });
 
   ///
@@ -33,12 +34,15 @@ class StartupStatus {
 
   DateTime serverTime;
 
+  bool shareBrandingEnabled;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is StartupStatus &&
     other.deletedAccount == deletedAccount &&
     other.festivalsEnabled == festivalsEnabled &&
     other.initialized == initialized &&
-    other.serverTime == serverTime;
+    other.serverTime == serverTime &&
+    other.shareBrandingEnabled == shareBrandingEnabled;
 
   @override
   int get hashCode =>
@@ -46,10 +50,11 @@ class StartupStatus {
     (deletedAccount == null ? 0 : deletedAccount!.hashCode) +
     (festivalsEnabled.hashCode) +
     (initialized.hashCode) +
-    (serverTime.hashCode);
+    (serverTime.hashCode) +
+    (shareBrandingEnabled.hashCode);
 
   @override
-  String toString() => 'StartupStatus[deletedAccount=$deletedAccount, festivalsEnabled=$festivalsEnabled, initialized=$initialized, serverTime=$serverTime]';
+  String toString() => 'StartupStatus[deletedAccount=$deletedAccount, festivalsEnabled=$festivalsEnabled, initialized=$initialized, serverTime=$serverTime, shareBrandingEnabled=$shareBrandingEnabled]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -61,6 +66,7 @@ class StartupStatus {
       json[r'festivals_enabled'] = this.festivalsEnabled;
       json[r'initialized'] = this.initialized;
       json[r'server_time'] = this.serverTime.toUtc().toIso8601String();
+      json[r'share_branding_enabled'] = this.shareBrandingEnabled;
     return json;
   }
 
@@ -81,6 +87,8 @@ class StartupStatus {
         assert(json[r'initialized'] != null, 'Required key "StartupStatus[initialized]" has a null value in JSON.');
         assert(json.containsKey(r'server_time'), 'Required key "StartupStatus[server_time]" is missing from JSON.');
         assert(json[r'server_time'] != null, 'Required key "StartupStatus[server_time]" has a null value in JSON.');
+        assert(json.containsKey(r'share_branding_enabled'), 'Required key "StartupStatus[share_branding_enabled]" is missing from JSON.');
+        assert(json[r'share_branding_enabled'] != null, 'Required key "StartupStatus[share_branding_enabled]" has a null value in JSON.');
         return true;
       }());
 
@@ -89,6 +97,7 @@ class StartupStatus {
         festivalsEnabled: mapValueOfType<bool>(json, r'festivals_enabled')!,
         initialized: mapValueOfType<bool>(json, r'initialized')!,
         serverTime: mapDateTime(json, r'server_time', r'')!,
+        shareBrandingEnabled: mapValueOfType<bool>(json, r'share_branding_enabled')!,
       );
     }
     return null;
@@ -139,6 +148,7 @@ class StartupStatus {
     'festivals_enabled',
     'initialized',
     'server_time',
+    'share_branding_enabled',
   };
 }
 

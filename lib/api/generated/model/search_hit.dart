@@ -15,11 +15,15 @@ class SearchHit {
   SearchHit({
     required this.documentId,
     required this.excerpt,
+    this.folderPath,
     required this.id,
     required this.kind,
+    this.productVersion,
     required this.project,
     required this.projectId,
     required this.revisionNumber,
+    this.sources = const [],
+    this.status,
     required this.title,
     required this.workspaceId,
   });
@@ -28,15 +32,30 @@ class SearchHit {
 
   String excerpt;
 
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  String? folderPath;
+
   String id;
 
   String kind;
+
+  String? productVersion;
 
   String project;
 
   String projectId;
 
   int? revisionNumber;
+
+  List<KnowledgeSource> sources;
+
+  /// 文章或历史修订所属文章的当前状态，备忘为 inbox，附件为 null。
+  String? status;
 
   String title;
 
@@ -46,11 +65,15 @@ class SearchHit {
   bool operator ==(Object other) => identical(this, other) || other is SearchHit &&
     other.documentId == documentId &&
     other.excerpt == excerpt &&
+    other.folderPath == folderPath &&
     other.id == id &&
     other.kind == kind &&
+    other.productVersion == productVersion &&
     other.project == project &&
     other.projectId == projectId &&
     other.revisionNumber == revisionNumber &&
+    _deepEquality.equals(other.sources, sources) &&
+    other.status == status &&
     other.title == title &&
     other.workspaceId == workspaceId;
 
@@ -59,16 +82,20 @@ class SearchHit {
     // ignore: unnecessary_parenthesis
     (documentId == null ? 0 : documentId!.hashCode) +
     (excerpt.hashCode) +
+    (folderPath == null ? 0 : folderPath!.hashCode) +
     (id.hashCode) +
     (kind.hashCode) +
+    (productVersion == null ? 0 : productVersion!.hashCode) +
     (project.hashCode) +
     (projectId.hashCode) +
     (revisionNumber == null ? 0 : revisionNumber!.hashCode) +
+    (sources.hashCode) +
+    (status == null ? 0 : status!.hashCode) +
     (title.hashCode) +
     (workspaceId.hashCode);
 
   @override
-  String toString() => 'SearchHit[documentId=$documentId, excerpt=$excerpt, id=$id, kind=$kind, project=$project, projectId=$projectId, revisionNumber=$revisionNumber, title=$title, workspaceId=$workspaceId]';
+  String toString() => 'SearchHit[documentId=$documentId, excerpt=$excerpt, folderPath=$folderPath, id=$id, kind=$kind, productVersion=$productVersion, project=$project, projectId=$projectId, revisionNumber=$revisionNumber, sources=$sources, status=$status, title=$title, workspaceId=$workspaceId]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -78,14 +105,30 @@ class SearchHit {
       json[r'document_id'] = null;
     }
       json[r'excerpt'] = this.excerpt;
+    if (this.folderPath != null) {
+      json[r'folder_path'] = this.folderPath;
+    } else {
+      json[r'folder_path'] = null;
+    }
       json[r'id'] = this.id;
       json[r'kind'] = this.kind;
+    if (this.productVersion != null) {
+      json[r'product_version'] = this.productVersion;
+    } else {
+      json[r'product_version'] = null;
+    }
       json[r'project'] = this.project;
       json[r'project_id'] = this.projectId;
     if (this.revisionNumber != null) {
       json[r'revision_number'] = this.revisionNumber;
     } else {
       json[r'revision_number'] = null;
+    }
+      json[r'sources'] = this.sources;
+    if (this.status != null) {
+      json[r'status'] = this.status;
+    } else {
+      json[r'status'] = null;
     }
       json[r'title'] = this.title;
       json[r'workspace_id'] = this.workspaceId;
@@ -125,11 +168,15 @@ class SearchHit {
       return SearchHit(
         documentId: mapValueOfType<String>(json, r'document_id'),
         excerpt: mapValueOfType<String>(json, r'excerpt')!,
+        folderPath: mapValueOfType<String>(json, r'folder_path'),
         id: mapValueOfType<String>(json, r'id')!,
         kind: mapValueOfType<String>(json, r'kind')!,
+        productVersion: mapValueOfType<String>(json, r'product_version'),
         project: mapValueOfType<String>(json, r'project')!,
         projectId: mapValueOfType<String>(json, r'project_id')!,
         revisionNumber: mapValueOfType<int>(json, r'revision_number'),
+        sources: KnowledgeSource.listFromJson(json[r'sources']),
+        status: mapValueOfType<String>(json, r'status'),
         title: mapValueOfType<String>(json, r'title')!,
         workspaceId: mapValueOfType<String>(json, r'workspace_id')!,
       );

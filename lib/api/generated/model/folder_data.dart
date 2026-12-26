@@ -18,6 +18,7 @@ class FolderData {
     this.sortOrder = 0,
   });
 
+  /// 去除首尾空白后保留原有大小写，按 Unicode 默认大小写折叠判重。内部空格和全半角不合并。
   String name;
 
   String? parentId;

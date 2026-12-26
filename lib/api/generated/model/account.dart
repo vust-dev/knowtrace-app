@@ -15,6 +15,7 @@ class Account {
   Account({
     this.appearance,
     this.avatar,
+    this.avatarFrame,
     required this.createdAt,
     required this.deletedAt,
     required this.id,
@@ -33,6 +34,9 @@ class Account {
 
   String? avatar;
 
+  /// 佩戴的勋章标识，null 表示卸下
+  String? avatarFrame;
+
   String createdAt;
 
   String? deletedAt;
@@ -49,6 +53,7 @@ class Account {
   bool operator ==(Object other) => identical(this, other) || other is Account &&
     other.appearance == appearance &&
     other.avatar == avatar &&
+    other.avatarFrame == avatarFrame &&
     other.createdAt == createdAt &&
     other.deletedAt == deletedAt &&
     other.id == id &&
@@ -61,6 +66,7 @@ class Account {
     // ignore: unnecessary_parenthesis
     (appearance == null ? 0 : appearance!.hashCode) +
     (avatar == null ? 0 : avatar!.hashCode) +
+    (avatarFrame == null ? 0 : avatarFrame!.hashCode) +
     (createdAt.hashCode) +
     (deletedAt == null ? 0 : deletedAt!.hashCode) +
     (id.hashCode) +
@@ -69,7 +75,7 @@ class Account {
     (username.hashCode);
 
   @override
-  String toString() => 'Account[appearance=$appearance, avatar=$avatar, createdAt=$createdAt, deletedAt=$deletedAt, id=$id, isActive=$isActive, isAdmin=$isAdmin, username=$username]';
+  String toString() => 'Account[appearance=$appearance, avatar=$avatar, avatarFrame=$avatarFrame, createdAt=$createdAt, deletedAt=$deletedAt, id=$id, isActive=$isActive, isAdmin=$isAdmin, username=$username]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -82,6 +88,11 @@ class Account {
       json[r'avatar'] = this.avatar;
     } else {
       json[r'avatar'] = null;
+    }
+    if (this.avatarFrame != null) {
+      json[r'avatar_frame'] = this.avatarFrame;
+    } else {
+      json[r'avatar_frame'] = null;
     }
       json[r'created_at'] = this.createdAt;
     if (this.deletedAt != null) {
@@ -124,6 +135,7 @@ class Account {
       return Account(
         appearance: Appearance.fromJson(json[r'appearance']),
         avatar: mapValueOfType<String>(json, r'avatar'),
+        avatarFrame: mapValueOfType<String>(json, r'avatar_frame'),
         createdAt: mapValueOfType<String>(json, r'created_at')!,
         deletedAt: mapValueOfType<String>(json, r'deleted_at'),
         id: mapValueOfType<String>(json, r'id')!,
