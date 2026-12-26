@@ -3,6 +3,8 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../ui/android/android_theme.dart';
+import '../../ui/android/confirm_dialog.dart';
 import '../../ui/platform_controls.dart';
 
 /// 用户取消、返回或关闭时均不执行操作。
@@ -15,22 +17,33 @@ Future<bool> confirm(
 }) async =>
     await showAdaptiveDialog<bool>(
       context: context,
-      builder: (ctx) => platformAlert(
-        ctx,
-        title: Text(title),
-        content: SingleChildScrollView(child: SelectableText(body)),
-        actions: [
-          DialogChoice(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('取消'),
-          ),
-          DialogChoice(
-            primary: true,
-            destructive: destructive,
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(action),
-          ),
-        ],
-      ),
+      builder: (ctx) {
+        void cancel() => Navigator.pop(ctx, false);
+        void accept() => Navigator.pop(ctx, true);
+        final content = SingleChildScrollView(child: SelectableText(body));
+        if (usesAndroid(ctx) && !destructive) {
+          return AndroidConfirmDialog(
+            title: Text(title),
+            content: content,
+            action: action,
+            onCancel: cancel,
+            onConfirm: accept,
+          );
+        }
+        return platformAlert(
+          ctx,
+          title: Text(title),
+          content: content,
+          actions: [
+            DialogChoice(onPressed: cancel, child: const Text('取消')),
+            DialogChoice(
+              primary: true,
+              destructive: destructive,
+              onPressed: accept,
+              child: Text(action),
+            ),
+          ],
+        );
+      },
     ) ??
     false;
