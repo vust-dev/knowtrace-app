@@ -18,6 +18,7 @@ import '../../sync/notes.dart';
 import '../../ui/android/android_theme.dart';
 import '../../ui/android/android_actions.dart';
 import '../../ui/ios/ios_reading.dart';
+import '../../ui/shared/delayed_progress.dart';
 import '../connection/confirm.dart';
 import '../reader/anchors.dart';
 
@@ -229,11 +230,17 @@ class NotePanel extends StatefulWidget {
     this.doc,
     this.preferred = const {},
     this.sheetController,
+    this.initiallyEmpty = false,
+    this.onEmptyChanged,
   });
   final Notes notes;
   final ValueChanged<PersonalAnnotation>? onSource;
   final String? doc;
   final Set<String> preferred;
+
+  /// 只有底部导航的汇总页在再次打开时沿用已确认的空提示。
+  final bool initiallyEmpty;
+  final ValueChanged<bool>? onEmptyChanged;
 
   /// 阅读页的可调整面板与列表共用控制器，向上滚动时先展开面板。
   final ScrollController? sheetController;
@@ -257,6 +264,7 @@ class _NotePanelState extends State<NotePanel> {
   List<Map<String, Object?>> jobs = [];
   int page = 1, total = 0;
   bool busy = false;
+  late bool confirmedEmpty = widget.initiallyEmpty;
   String? error;
   @override
   void initState() {
@@ -283,6 +291,7 @@ class _NotePanelState extends State<NotePanel> {
     setState(() {
       busy = true;
       error = null;
+      if (sync) confirmedEmpty = false;
     });
     try {
       jobs = await repo.pending();
@@ -296,9 +305,16 @@ class _NotePanelState extends State<NotePanel> {
       if (sync) {
         await repo.sync();
         jobs = await repo.pending();
+        if (!mounted) return;
       }
       if (widget.doc == null) {
+        // 本机已有待同步输入时，不再沿用上次的空提示。
+        if (confirmedEmpty && jobs.isNotEmpty) {
+          setState(() => confirmedEmpty = false);
+          widget.onEmptyChanged?.call(false);
+        }
         var result = await repo.page(page);
+        if (!mounted) return;
         // 删除末页最后一条后回到仍有内容的页。
         if (result.items.isEmpty && page > 1 && result.total != null) {
           final last = ((result.total! + 19) ~/ 20).clamp(1, page);
@@ -321,7 +337,20 @@ class _NotePanelState extends State<NotePanel> {
       items = [];
       error = describeError(e);
     } finally {
-      if (mounted) setState(() => busy = false);
+      if (mounted) {
+        setState(() {
+          busy = false;
+          // 只有首页总数为零时，才能把空提示带到下一次打开的首页。
+          confirmedEmpty =
+              widget.doc == null &&
+              page == 1 &&
+              total == 0 &&
+              items.isEmpty &&
+              jobs.isEmpty &&
+              error == null;
+        });
+        widget.onEmptyChanged?.call(confirmedEmpty);
+      }
     }
   }
 
@@ -568,7 +597,10 @@ class _NotePanelState extends State<NotePanel> {
                 ],
               ),
             ],
-            if (busy) const LinearProgressIndicator(),
+            if (busy && widget.doc != null)
+              const LinearProgressIndicator()
+            else if (busy && !confirmedEmpty)
+              const DelayedProgress(key: Key('annotations-progress')),
             if (error != null) Text(error!),
             for (final job in visibleJobs)
               ListTile(
@@ -579,7 +611,10 @@ class _NotePanelState extends State<NotePanel> {
                 ),
                 onTap: busy ? null : () => review(job),
               ),
-            if (!busy && items.isEmpty && visibleJobs.isEmpty && error == null)
+            if ((!busy || confirmedEmpty) &&
+                items.isEmpty &&
+                visibleJobs.isEmpty &&
+                error == null)
               const Center(child: Text('暂无批注')),
             for (final n in items) tile(n),
           ],

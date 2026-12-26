@@ -345,6 +345,9 @@ class _LibraryPageState extends State<LibraryPage> {
   }
 
   AppTab tab = AppTab.library;
+  // 仅在当前登录会话保留空提示。切回时仍需重新核对标题权限和批注来源。
+  HistoryEmpty? historyEmpty;
+  bool annotationsEmpty = false;
   late final duo = DuoNavigation(selectTab);
   bool attached = false;
 
@@ -728,13 +731,20 @@ class _LibraryPageState extends State<LibraryPage> {
                 ],
               ),
             if (tab == AppTab.history)
-              ReadingHistory(notes: notes, repo: model.repo)
+              ReadingHistory(
+                notes: notes,
+                repo: model.repo,
+                initialEmpty: historyEmpty,
+                onEmptyChanged: (value) => historyEmpty = value,
+              )
             else
               const SizedBox.shrink(),
             if (tab == AppTab.annotations &&
                 widget.service.capabilities.annotations)
               NotePanel(
                 notes: notes,
+                initiallyEmpty: annotationsEmpty,
+                onEmptyChanged: (value) => annotationsEmpty = value,
                 onSource: (n) => Navigator.push(
                   context,
                   MaterialPageRoute(

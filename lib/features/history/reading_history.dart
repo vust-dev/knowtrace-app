@@ -9,9 +9,11 @@ import '../../core/server_link.dart';
 import '../../data/library_repository.dart';
 import '../../data/reading_visit.dart';
 import '../../sync/notes.dart';
+import '../../ui/android/android_theme.dart';
 import '../../ui/content_icon.dart';
 import '../../ui/ios/ios_actions.dart';
 import '../../ui/ios/ios_reading.dart';
+import '../../ui/shared/delayed_progress.dart';
 import '../connection/confirm.dart';
 import '../reader/reader.dart';
 
@@ -73,17 +75,35 @@ Future<List<_Row>> _resolve(
   return [for (final visit in visits) ?rows[visit.id]];
 }
 
+/// 本机没有记录和记录暂不可访问需要显示不同的提示。
+enum HistoryEmpty {
+  noVisits('还没有阅读记录'),
+  unavailable('暂无可访问的文章');
+
+  const HistoryEmpty(this.label);
+  final String label;
+}
+
 /// 仅在历史标签可见时解析历史，避免首页产生额外请求。
 class ReadingHistory extends StatefulWidget {
-  const ReadingHistory({super.key, required this.notes, required this.repo});
+  const ReadingHistory({
+    super.key,
+    required this.notes,
+    required this.repo,
+    this.initialEmpty,
+    this.onEmptyChanged,
+  });
   final Notes notes;
   final LibraryRepository repo;
+  final HistoryEmpty? initialEmpty;
+  final ValueChanged<HistoryEmpty?>? onEmptyChanged;
   @override
   State<ReadingHistory> createState() => _ReadingHistoryState();
 }
 
 class _ReadingHistoryState extends State<ReadingHistory> {
   late final link = widget.notes.service.client.link;
+  late HistoryEmpty? empty = widget.initialEmpty;
   List<_Row> rows = [];
   bool busy = false, hasHistory = false;
   String? error;
@@ -107,6 +127,19 @@ class _ReadingHistoryState extends State<ReadingHistory> {
     if (link.value == LinkState.restored) _load();
   }
 
+  /// 只有完成查询或成功清空后才能确认空状态，失败时丢弃上次提示。
+  void _finish() {
+    setState(() {
+      busy = false;
+      empty = error != null || rows.isNotEmpty
+          ? null
+          : hasHistory
+          ? HistoryEmpty.unavailable
+          : HistoryEmpty.noVisits;
+    });
+    widget.onEmptyChanged?.call(empty);
+  }
+
   /// 仅最新一轮授权结果可以更新页面，防止清空后旧请求回填。
   Future<void> _load() async {
     final token = ++generation;
@@ -120,6 +153,10 @@ class _ReadingHistoryState extends State<ReadingHistory> {
       if (!mounted || token != generation) return;
       hasHistory = visits.isNotEmpty;
       if (!hasHistory) return;
+      if (empty == HistoryEmpty.noVisits) {
+        setState(() => empty = null);
+        widget.onEmptyChanged?.call(null);
+      }
       if (!link.available) {
         error = '连接恢复后可查看阅读历史';
         return;
@@ -129,7 +166,7 @@ class _ReadingHistoryState extends State<ReadingHistory> {
     } catch (e) {
       if (mounted && token == generation) error = describeError(e);
     } finally {
-      if (mounted && token == generation) setState(() => busy = false);
+      if (mounted && token == generation) _finish();
     }
   }
 
@@ -145,21 +182,21 @@ class _ReadingHistoryState extends State<ReadingHistory> {
         !mounted) {
       return;
     }
-    generation++;
-    setState(() => busy = true);
+    final token = ++generation;
+    setState(() {
+      busy = true;
+      empty = null;
+    });
     try {
       await widget.notes.clearReadingHistory();
-      if (mounted) {
-        setState(() {
-          rows = [];
-          hasHistory = false;
-          error = null;
-        });
-      }
+      if (!mounted || token != generation) return;
+      rows = [];
+      hasHistory = false;
+      error = null;
     } catch (_) {
-      if (mounted) setState(() => error = '清空失败，请重试');
+      if (mounted && token == generation) error = '清空失败，请重试';
     } finally {
-      if (mounted) setState(() => busy = false);
+      if (mounted && token == generation) _finish();
     }
   }
 
@@ -206,6 +243,9 @@ class _ReadingHistoryState extends State<ReadingHistory> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final background = usesAndroid(context)
+        ? theme.colorScheme.surfaceContainerLow
+        : null;
     final now = DateTime.now();
     final groups = <String, List<_Row>>{};
     for (final row in rows.skip(1)) {
@@ -234,9 +274,14 @@ class _ReadingHistoryState extends State<ReadingHistory> {
       ),
     ];
     return Scaffold(
+      backgroundColor: background,
       appBar: theme.platform == TargetPlatform.iOS
           ? iosContentBar(context, '阅读历史', actions: actions, allowBack: false)
-          : AppBar(title: const Text('阅读历史'), actions: actions),
+          : AppBar(
+              backgroundColor: background,
+              title: const Text('阅读历史'),
+              actions: actions,
+            ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -247,16 +292,14 @@ class _ReadingHistoryState extends State<ReadingHistory> {
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
                 children: [
-                  if (busy)
-                    const LinearProgressIndicator()
+                  if (busy && empty == null)
+                    const DelayedProgress(key: Key('history-progress'))
                   else if (error != null)
                     TextButton(onPressed: _load, child: Text('$error · 重试'))
-                  else if (rows.isEmpty)
+                  else if (empty != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 72),
-                      child: Center(
-                        child: Text(hasHistory ? '暂无可访问的文章' : '还没有阅读记录'),
-                      ),
+                      child: Center(child: Text(empty!.label)),
                     )
                   else ...[
                     heading('继续阅读'),
