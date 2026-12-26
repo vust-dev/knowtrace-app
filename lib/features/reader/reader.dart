@@ -58,6 +58,7 @@ class _ReaderState extends State<Reader> {
   late ArticleInfo info;
   late final StreamSubscription<void> changes;
   int refreshId = 0;
+  bool imagesAllowed = false;
   int offset = -1;
   final selecting = ValueNotifier(false);
   ScrollController? scroll;
@@ -87,7 +88,9 @@ class _ReaderState extends State<Reader> {
   /// 恢复后复核当前文章权限；不替换正在阅读的修订和滚动控制器。
   Future<void> connectionChanged() async {
     if (!mounted) return;
-    setState(() {});
+    setState(() {
+      if (!link.available) imagesAllowed = false;
+    });
     if (link.value != LinkState.restored) return;
     if (body == null) {
       if (error != null) await load(current ? null : widget.revision);
@@ -96,10 +99,11 @@ class _ReaderState extends State<Reader> {
     final before = rev;
     try {
       final article = await widget.repo.article(widget.id);
-      if (!mounted || before != rev) return;
+      if (!mounted || before != rev || !link.available) return;
       if (article.deletedAt != null) throw ApiException(404, '');
       setState(() {
         if (current) hasDraft = article.draftMeta != null;
+        imagesAllowed = true;
         warning = null;
       });
     } catch (e) {
@@ -107,12 +111,24 @@ class _ReaderState extends State<Reader> {
       if (e is ApiException && (e.code == 403 || e.code == 404)) {
         setState(() {
           refreshId++;
-          body = null;
+          revokeBody();
           notes = [];
           error = describeError(e);
         });
       }
     }
+  }
+
+  /// 丢失文章权限时，已打开的原图和所有预览也立即失效。
+  void revokeBody() {
+    final pictures = body?.pictures;
+    if (pictures != null && pictures.isNotEmpty) {
+      widget.notes.service.images.revoke(
+        pictures.map((p) => p.id).whereType<String>(),
+      );
+    }
+    imagesAllowed = false;
+    body = null;
   }
 
   /// 只在滚动停止后持久化位置。
@@ -139,6 +155,7 @@ class _ReaderState extends State<Reader> {
     });
     try {
       final String content;
+      final Map<String, List<int>> imageSizes;
       current = revision == null;
       hasDraft = false;
       final size = await widget.notes.position('font');
@@ -151,12 +168,14 @@ class _ReaderState extends State<Reader> {
         rev = d.currentRevisionId;
         info = ArticleInfo.current(d);
         content = d.content;
+        imageSizes = d.imageSizes;
       } else {
         final r = await widget.repo.revision(widget.id, revision);
         title = r.title;
         rev = r.id;
         info = ArticleInfo.snapshot(r, entry);
         content = r.content;
+        imageSizes = r.imageSizes;
       }
       positionKey = 'read:${widget.id}:$rev';
       final position = await widget.notes.position(positionKey);
@@ -167,7 +186,10 @@ class _ReaderState extends State<Reader> {
           timer?.cancel();
           timer = Timer(const Duration(milliseconds: 450), savePosition);
         });
-      setState(() => body = ReadingText(content));
+      setState(() {
+        imagesAllowed = link.available;
+        body = ReadingText(content, imageSizes: imageSizes);
+      });
       await refresh();
     } catch (e) {
       if (mounted) setState(() => error = describeError(e));
@@ -194,7 +216,7 @@ class _ReaderState extends State<Reader> {
           notes = [];
           warning = describeError(e);
           if (e is ApiException && (e.code == 403 || e.code == 404)) {
-            body = null;
+            revokeBody();
             error = warning;
           }
         });
@@ -479,6 +501,10 @@ class _ReaderState extends State<Reader> {
                           const SizedBox(height: 16),
                           ReadingBlocks(
                             doc: doc,
+                            images: doc.pictures.isEmpty
+                                ? null
+                                : widget.notes.service.images,
+                            imagesAllowed: imagesAllowed,
                             notes: notes,
                             revision: rev,
                             font: font,

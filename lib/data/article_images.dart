@@ -146,7 +146,11 @@ class ArticleImages {
               !(response.headers['content-type'] ?? '').startsWith('image/'))) {
         throw const FormatException('附件不是图片');
       }
-      final bytes = code == 304 ? old!.bytes : data as Uint8List;
+      final bytes = code == 304
+          ? old!.bytes
+          : data is Uint8List
+          ? data
+          : Uint8List.fromList(data);
       final etag = response.headers['etag'];
       final policy = response.headers['cache-control']?.toLowerCase() ?? '';
       _remove(key);

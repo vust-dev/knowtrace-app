@@ -5,6 +5,7 @@ import 'package:markdown/markdown.dart' as md;
 import 'package:material_ui/material_ui.dart';
 
 import '../../api/generated/api.dart';
+import '../../data/article_images.dart';
 
 /// Unicode White_Space 不包含 BOM，避免直接使用 trim。
 final _space = RegExp(r'\p{White_Space}', unicode: true);
@@ -50,13 +51,33 @@ typedef Anchor = ({String quote, int start});
 typedef _Run = ({int start, int end, TextStyle style});
 typedef _Mark = ({int start, int end, PersonalAnnotation note, int rank});
 
+/// 图片只记录插入点和出现顺序，尺寸来自同一修订的元数据。
+typedef ReadingImage = ({
+  int index,
+  int offset,
+  String? id,
+  String alt,
+  double? ratio,
+});
+
 /// 表格与图形均使用可见文本的全局区间，图形长度为零。
-typedef Cell = ({int start, int end, TextAlign align});
-typedef Block = ({int start, int end, String? chart, List<List<Cell>>? rows});
+typedef Cell = ({
+  int start,
+  int end,
+  TextAlign align,
+  List<ReadingImage> images,
+});
+typedef Block = ({
+  int start,
+  int end,
+  String? chart,
+  List<List<Cell>>? rows,
+  List<ReadingImage> images,
+});
 
 /// 单个连续选区跨越 Markdown 样式节点，不将 URL、图片和图表写入定位文本。
 class ReadingText {
-  ReadingText(String source) {
+  ReadingText(String source, {this.imageSizes = const {}}) {
     final doc = md.Document(
       extensionSet: md.ExtensionSet.gitHubFlavored,
       encodeHtml: false,
@@ -83,13 +104,46 @@ class ReadingText {
     }
   }
   final blocks = <Block>[];
+  final Map<String, List<int>> imageSizes;
+  final pictures = <ReadingImage>[];
+  int _firstImage = 0;
+
+  /// 即使连续图片的文字偏移相同，也要保留它们各自所属的段落或单元格。
+  List<ReadingImage> _takeImages() {
+    final result = pictures.sublist(_firstImage);
+    _firstImage = pictures.length;
+    return result;
+  }
+
+  /// 图片仅允许站内规范路径，外部地址只保留可读的替代说明。
+  void _image(md.Element node) {
+    final src = node.attributes['src'] ?? '';
+    final match = RegExp(r'^/api/v1/attachments/([^/]+)/content$')
+        .firstMatch(src);
+    final candidate = match?.group(1);
+    final id = candidate != null && attachmentId.hasMatch(candidate)
+        ? candidate
+        : null;
+    final size = imageSizes[id];
+    pictures.add((
+      index: pictures.length,
+      offset: _buffer.length,
+      id: id,
+      alt: node.attributes['alt'] ?? '',
+      ratio: size != null && size.length == 2 && size[0] > 0 && size[1] > 0
+          ? size[0] / size[1]
+          : null,
+    ));
+  }
+
   final links = <TextRange, String>{};
   int _cursor = 0;
 
   /// 表格之间的连续段落保留跨段选择。
   void _paragraph() {
-    if (_cursor < _buffer.length) {
+    if (_cursor < _buffer.length || _firstImage < pictures.length) {
       blocks.add((
+        images: _takeImages(),
         start: _cursor,
         end: _buffer.length,
         chart: null,
@@ -118,6 +172,7 @@ class ReadingText {
           }
           final a = c.attributes['align'] ?? c.attributes['style'] ?? '';
           cells.add((
+            images: _takeImages(),
             start: start,
             end: _buffer.length,
             align: a.contains('right')
@@ -138,7 +193,13 @@ class ReadingText {
     }
 
     visit(table);
-    blocks.add((start: _cursor, end: _buffer.length, chart: null, rows: rows));
+    blocks.add((
+      start: _cursor,
+      end: _buffer.length,
+      chart: null,
+      rows: rows,
+      images: const [],
+    ));
     _cursor = _buffer.length;
   }
 
@@ -162,7 +223,11 @@ class ReadingText {
       return;
     }
     final tag = node.tag;
-    if (tag == 'img' || tag == 'input') return;
+    if (tag == 'img') {
+      _image(node);
+      return;
+    }
+    if (tag == 'input') return;
     if (tag == 'table') {
       _table(node, style);
       return;
@@ -174,6 +239,7 @@ class ReadingText {
         start: _cursor,
         end: _cursor,
         chart: node.textContent.trimRight(),
+        images: const [],
         rows: null,
       ));
       return;

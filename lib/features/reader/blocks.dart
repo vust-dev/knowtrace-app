@@ -14,7 +14,9 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../api/generated/api.dart';
+import '../../data/article_images.dart';
 import 'anchors.dart';
+import 'article_image.dart';
 
 /// 表格按行读取，水平滚动仅影响宽表。
 class ReadingBlocks extends StatelessWidget {
@@ -28,8 +30,12 @@ class ReadingBlocks extends StatelessWidget {
     this.onQuote,
     this.onOffset,
     this.onSelecting,
+    this.images,
+    this.imagesAllowed = true,
   });
   final ReadingText doc;
+  final ArticleImages? images;
+  final bool imagesAllowed;
   final List<PersonalAnnotation> notes;
   final String revision;
   final Uri? web;
@@ -116,6 +122,47 @@ class ReadingBlocks extends StatelessWidget {
       );
     }
 
+    /// 在原有文字坐标处分段，图片提示和替代文字不进入选区。
+    Widget content(
+      int start,
+      int end,
+      List<ReadingImage> figures, [
+      TextAlign align = TextAlign.left,
+    ]) {
+      final source = images;
+      if (source == null || figures.isEmpty) return part(start, end, align);
+      final children = <Widget>[];
+      var cursor = start;
+      void textUntil(int stop) {
+        if (doc.text.substring(cursor, stop).trim().isNotEmpty) {
+          children.add(part(cursor, stop, align));
+        }
+        cursor = stop;
+      }
+
+      for (final figure in figures) {
+        textUntil(figure.offset);
+        children.add(
+          figure.id == null
+              ? Text(
+                  figure.alt.isEmpty ? '外部图片' : '外部图片 · ${figure.alt}',
+                  style: Theme.of(context).textTheme.bodySmall,
+                )
+              : ArticleImage(
+                  key: ValueKey('article-image-$revision-${figure.index}'),
+                  source: source,
+                  figure: figure,
+                  allowed: imagesAllowed,
+                ),
+        );
+      }
+      textUntil(end);
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
+      );
+    }
+
     Widget table(List<List<Cell>> rows) => LayoutBuilder(
       builder: (_, box) {
         final count = rows.first.length;
@@ -140,7 +187,7 @@ class ReadingBlocks extends StatelessWidget {
                         for (final c in row)
                           Padding(
                             padding: const EdgeInsets.all(10),
-                            child: part(c.start, c.end, c.align),
+                            child: content(c.start, c.end, c.images, c.align),
                           ),
                       ],
                     ),
@@ -172,7 +219,7 @@ class ReadingBlocks extends StatelessWidget {
           else if (b.rows != null && b.rows!.isNotEmpty)
             table(b.rows!)
           else
-            part(b.start, b.end),
+            content(b.start, b.end, b.images),
       ],
     );
   }
