@@ -43,6 +43,35 @@ class PictureClient extends SessionClient {
 
 /// 覆盖图文混排、嵌套表格、图片缺失及视口恢复。
 void main() {
+  testWidgets('保留 GIF 动画帧且不写入全局图片缓存', (tester) async {
+    // 两帧黑白像素，每帧 50 毫秒。
+    final animated = PrivateImage(
+      base64Decode(
+        'R0lGODlhAQABAIAAAAAAAP///yH5BAAFAAAALAAAAAABAAEAAAICRAEAIfkEAAUAAAAsAAAAAAEAAQAAAgJMAQA7',
+      ),
+      width: 640,
+    );
+    final stream = animated.resolve(ImageConfiguration.empty);
+    var frames = 0;
+    final listener = ImageStreamListener((image, _) {
+      frames++;
+      image.dispose();
+    });
+    stream.addListener(listener);
+    try {
+      for (var i = 0; i < 25 && frames < 2; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 10)),
+        );
+        await tester.pump(const Duration(milliseconds: 60));
+      }
+      expect(frames, 2);
+      expect(imageCache.containsKey(animated), isFalse);
+    } finally {
+      stream.removeListener(listener);
+    }
+  });
+
   test('行内、连续和表格图片不会改变文字偏移，外链和代码不加载', () {
     final text = ReadingText(
       '甲😀${picture(1)}${picture(2)}乙\n\n'

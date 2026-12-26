@@ -119,6 +119,37 @@ void main() {
     expect(() => images.load(id), throwsStateError);
   });
 
+  test('切换账号不会携带上一会话的验证器，401 使所有任务失效', () async {
+    final other = SessionClient(
+      client.base,
+      cookie: Cookie('session', 'second')..path = '/prefix',
+    );
+    final second = ArticleImages(other, 'bob');
+    addTearDown(other.close);
+    final seen = <String>[];
+    server.listen((r) async {
+      final user = r.cookies.single.value;
+      seen.add('$user:${r.headers.value('if-none-match')}');
+      final res = r.response;
+      res.headers.set('cache-control', 'private, no-cache');
+      res.headers.set('etag', '"$user"');
+      res.headers.set('content-type', 'image/png');
+      if (seen.length == 3) {
+        res.statusCode = 401;
+      } else {
+        res.add([seen.length]);
+      }
+      await res.close();
+    });
+    expect(await images.load(id, width: 640).bytes, [1]);
+    client.close();
+    expect(await second.load(id, width: 640).bytes, [2]);
+    expect(await second.load(id, width: 640).bytes, isNull);
+    expect(other.blocked, isTrue);
+    expect(seen, ['fixture:null', 'second:null', 'second:"second"']);
+    expect(() => second.load(id, width: 640), throwsStateError);
+  });
+
   test('禁止重定向和外部地址，无缓存许可的图片不复用', () async {
     expect(() => images.load('https://example.org'), throwsArgumentError);
     expect(() => images.load(id, width: 999), throwsArgumentError);
@@ -155,7 +186,7 @@ void main() {
       res.add([1]);
       await res.flush();
       if (seen.length == 3 && !started.isCompleted) started.complete();
-      await hold.future;
+      if (seen.length <= 3) await hold.future;
       await res.close();
     });
     final jobs = [
@@ -168,8 +199,18 @@ void main() {
       job.release();
     }
     expect(await Future.wait(jobs.map((j) => j.bytes)), everyElement(isNull));
-    hold.complete();
-    expect(await images.load(id, width: 640).bytes, [1]);
+    // 在旧响应仍挂起时，新请求必须能拿到已被取消的传输名额。
+    try {
+      expect(
+        await images
+            .load(id, width: 640)
+            .bytes
+            .timeout(const Duration(seconds: 3)),
+        [1],
+      );
+    } finally {
+      hold.complete();
+    }
     expect(seen, hasLength(4));
     expect(client.link.available, isTrue);
   });
