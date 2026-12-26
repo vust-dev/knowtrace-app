@@ -27,9 +27,8 @@ PreferredSizeWidget iosContentBar(
             IconButton(
               key: const Key('ios-back'),
               tooltip: '返回',
-              color: colors.primary,
               onPressed: onBack ?? () => Navigator.maybePop(context),
-              icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 21),
+              icon: const Icon(Icons.arrow_back_ios_new_rounded),
             ),
             symbol: 'chevron.backward',
           )
@@ -46,7 +45,7 @@ PreferredSizeWidget iosContentBar(
     ),
     trailing: Row(
       mainAxisSize: MainAxisSize.min,
-      spacing: 6,
+      spacing: IosIconMetrics.spacing,
       children: actions,
     ),
   );

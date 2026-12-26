@@ -96,6 +96,18 @@ void main() {
         expect(checkStyle.color, colors.primary);
         expect(eyeStyle.color, isNot(colors.primary));
         expect(checkStyle.size, eyeStyle.size);
+        if (platform == TargetPlatform.iOS) {
+          final back = find.byIcon(Icons.arrow_back_ios_new_rounded);
+          expect(IconTheme.of(tester.element(back)).color, colors.onSurface);
+          expect(eyeStyle.color, colors.onSurface);
+          expect(tester.getSize(back), const Size.square(16));
+          expect(tester.getSize(eye), const Size.square(16));
+          expect(tester.getSize(check), const Size.square(16));
+          expect(
+            tester.getRect(submit).left - tester.getRect(preview).right,
+            4,
+          );
+        }
         expect(tester.getSize(preview), tester.getSize(submit));
         final target = platform == TargetPlatform.android ? 48.0 : 44.0;
         expect(tester.getSize(submit), Size.square(target));

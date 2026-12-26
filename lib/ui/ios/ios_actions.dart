@@ -1,4 +1,4 @@
-/// 按操作所在位置选择系统玻璃或正文内的轻量按钮。
+/// 顶栏使用无背景的系统图标，分页和浮动操作保留玻璃样式。
 library;
 
 import 'package:cupertino_ui/cupertino_ui.dart' as cu;
@@ -6,6 +6,14 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'ios_navigation_bar.dart';
+
+/// 顶栏与分页共用图标和点击尺寸，只有分页需要额外指定圆形底板直径。
+abstract final class IosIconMetrics {
+  static const double target = 44;
+  static const double glassDiameter = 32;
+  static const double symbolSize = 16;
+  static const double spacing = 4;
+}
 
 /// 浮动操作由 UIKit 接收点击，兼容路径保留文字缩放和禁用语义。
 class IosGlassAction extends StatefulWidget {
@@ -18,8 +26,7 @@ class IosGlassAction extends StatefulWidget {
     this.primary = false,
     this.iconOnly = false,
     this.plainIconColor,
-    this.compact = false,
-    this.height = 44,
+    this.height = IosIconMetrics.target,
     this.width,
   });
   final String label;
@@ -28,11 +35,9 @@ class IosGlassAction extends StatefulWidget {
   final Widget? icon;
   final bool primary, iconOnly;
 
-  /// 并排的无底色图标单独指定前景色，其他操作沿用系统玻璃样式。
+  /// 无背景图标使用主题前景色或操作指定的颜色，玻璃按钮留空。
   final Color? plainIconColor;
 
-  /// 缩小图标与玻璃外观，外部点击区域保持原尺寸。
-  final bool compact;
   final double height;
   final double? width;
 
@@ -93,15 +98,19 @@ class _IosGlassActionState extends State<IosGlassAction> {
                   widget.primary,
                   widget.iconOnly,
                   widget.plainIconColor,
-                  widget.compact,
                 )),
                 viewType: 'knowtrace/reading-tools',
                 creationParamsCodec: const StandardMessageCodec(),
                 creationParams: {
                   'label': widget.label,
                   'iconOnly': widget.iconOnly,
-                  if (widget.plainIconColor != null) 'plain': true,
-                  if (widget.compact) 'compact': true,
+                  if (widget.iconOnly) ...{
+                    'symbolSize': IosIconMetrics.symbolSize,
+                    if (widget.plainIconColor != null)
+                      'plain': true
+                    else
+                      'diameter': IosIconMetrics.glassDiameter,
+                  },
                   'primary': widget.primary,
                   'enabled': enabled,
                   'dark': dark,
@@ -115,7 +124,7 @@ class _IosGlassActionState extends State<IosGlassAction> {
             );
           }
           return cu.CupertinoButton(
-            minimumSize: Size(44, widget.height),
+            minimumSize: Size(IosIconMetrics.target, widget.height),
             padding: widget.iconOnly
                 ? EdgeInsets.zero
                 : const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
@@ -128,7 +137,7 @@ class _IosGlassActionState extends State<IosGlassAction> {
             onPressed: widget.onPressed,
             child: IconTheme(
               data: IconThemeData(
-                size: widget.compact ? 16 : 21,
+                size: widget.iconOnly ? IosIconMetrics.symbolSize : 21,
                 color: enabled
                     ? fg
                     : colors.onSurfaceVariant.withValues(alpha: .45),
@@ -163,14 +172,13 @@ class _IosGlassActionState extends State<IosGlassAction> {
   }
 }
 
-/// 导航图标默认使用系统材质，选择透明样式时沿用按钮前景色。
+/// 顶栏系统图标默认无背景，提交等主要操作沿用按钮指定的前景色。
 Widget platformIcon(
   BuildContext context,
   IconButton button, {
   String? symbol,
-  bool plain = false,
+  bool glassBackground = false,
   bool destructive = false,
-  bool compact = false,
   int count = 0,
 }) {
   if (Theme.of(context).platform != TargetPlatform.iOS) return button;
@@ -198,9 +206,10 @@ Widget platformIcon(
           symbol: symbol,
           icon: icon is Badge ? icon.child : icon,
           iconOnly: true,
-          plainIconColor: plain ? button.color ?? colors.onSurface : null,
-          compact: compact,
-          width: 44,
+          plainIconColor: glassBackground
+              ? null
+              : button.color ?? colors.onSurface,
+          width: IosIconMetrics.target,
         );
   return Tooltip(
     message: label,

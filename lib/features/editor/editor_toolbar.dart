@@ -25,7 +25,6 @@ PreferredSizeWidget editorBar(
         onPressed: onPreview,
       ),
       symbol: preview ? 'square.and.pencil' : 'eye',
-      plain: true,
     ),
     platformIcon(
       context,
@@ -37,7 +36,6 @@ PreferredSizeWidget editorBar(
         onPressed: onSubmit,
       ),
       symbol: 'checkmark.circle',
-      plain: true,
     ),
   ];
   if (theme.platform == TargetPlatform.iOS) {

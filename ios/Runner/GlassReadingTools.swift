@@ -1,7 +1,7 @@
 import Flutter
 import UIKit
 
-/// 每个操作独立使用 UIKit 玻璃按钮，保留系统按压动画及辅助功能。
+/// 每个操作独立使用 UIKit 按钮，保留系统按压动画及辅助功能。
 @available(iOS 26.0, *)
 final class GlassReadingToolsFactory: NSObject, FlutterPlatformViewFactory {
   private let messenger: FlutterBinaryMessenger
@@ -31,9 +31,10 @@ private final class GlassReadingButton: NSObject, FlutterPlatformView {
   private let content: UIView
 
   init(frame: CGRect, options: [String: Any], channel: FlutterMethodChannel) {
-    let compact = options["compact"] as? Bool == true
+    let diameter = options["diameter"] as? CGFloat
     let enabled = options["enabled"] as? Bool ?? true
     let primary = options["primary"] as? Bool == true
+    let iconOnly = options["iconOnly"] as? Bool == true
     let plain = options["plain"] as? Bool == true
     let dark = options["dark"] as? Bool == true
     let rgb = options["color"] as? Int ?? 0x087963
@@ -44,16 +45,18 @@ private final class GlassReadingButton: NSObject, FlutterPlatformView {
     var style: UIButton.Configuration = plain ? .plain() : (primary ? .prominentGlass() : .glass())
     style.cornerStyle = .capsule
     let label = options["label"] as? String
-    style.title = options["iconOnly"] as? Bool == true ? nil : label
+    style.title = iconOnly ? nil : label
     if let symbol = options["symbol"] as? String {
       style.image = UIImage(systemName: symbol)
     }
-    if compact { style.preferredSymbolConfigurationForImage = .init(pointSize: 16) }
-    if plain { style.preferredSymbolConfigurationForImage = .init(pointSize: 21) }
+    if let size = options["symbolSize"] as? CGFloat {
+      style.preferredSymbolConfigurationForImage = .init(pointSize: size, weight: .regular)
+    }
     style.imagePadding = 7
-    style.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 6, bottom: 0, trailing: 6)
+    style.contentInsets =
+      iconOnly ? .zero : NSDirectionalEdgeInsets(top: 0, leading: 6, bottom: 0, trailing: 6)
     let foreground =
-      (compact || plain) && !enabled
+      iconOnly && !enabled
       ? UIColor.tertiaryLabel : (primary ? (dark ? UIColor.black : UIColor.white) : tint)
     style.baseForegroundColor = foreground
     style.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { source in
@@ -67,16 +70,16 @@ private final class GlassReadingButton: NSObject, FlutterPlatformView {
       channel.invokeMethod("press", arguments: nil)
     }
     let button =
-      compact
+      diameter != nil
       ? CompactGlassButton(configuration: style, primaryAction: action)
       : UIButton(configuration: style, primaryAction: action)
-    if compact {
+    if let diameter {
       let container = UIView(frame: frame)
       container.addSubview(button)
       button.translatesAutoresizingMaskIntoConstraints = false
       NSLayoutConstraint.activate([
-        button.widthAnchor.constraint(equalToConstant: 32),
-        button.heightAnchor.constraint(equalToConstant: 32),
+        button.widthAnchor.constraint(equalToConstant: diameter),
+        button.heightAnchor.constraint(equalToConstant: diameter),
         button.centerXAnchor.constraint(equalTo: container.centerXAnchor),
         button.centerYAnchor.constraint(equalTo: container.centerYAnchor),
       ])
@@ -99,6 +102,7 @@ private final class GlassReadingButton: NSObject, FlutterPlatformView {
 /// 让玻璃圆面外的留白也能接收触摸，边界由 44 pt 的父视图限定。
 private final class CompactGlassButton: UIButton {
   override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
-    bounds.insetBy(dx: -6, dy: -6).contains(point)
+    guard let parent = superview else { return super.point(inside: point, with: event) }
+    return parent.bounds.contains(convert(point, to: parent))
   }
 }

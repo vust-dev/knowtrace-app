@@ -481,7 +481,7 @@ class _NotePanelState extends State<NotePanel> {
             icon: const Icon(Icons.chevron_left),
           ),
           symbol: 'chevron.left',
-          compact: true,
+          glassBackground: true,
         ),
         Flexible(
           child: Text('第 $page 页 · 共 $total 条', textAlign: TextAlign.center),
@@ -499,7 +499,7 @@ class _NotePanelState extends State<NotePanel> {
             icon: const Icon(Icons.chevron_right),
           ),
           symbol: 'chevron.right',
-          compact: true,
+          glassBackground: true,
         ),
       ],
     );
@@ -555,7 +555,7 @@ class _NotePanelState extends State<NotePanel> {
                     ),
                   ),
                   ...actions,
-                  const SizedBox(width: 6),
+                  SizedBox(width: ios ? IosIconMetrics.spacing : 6),
                   platformIcon(
                     context,
                     IconButton(

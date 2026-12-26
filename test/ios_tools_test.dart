@@ -1,4 +1,4 @@
-/// 检查批注滚动与固定分页的边界，以及两个 UIKit 操作的独立回调。
+/// 检查顶栏、批注分页和浮动操作的样式、点击范围与独立回调。
 library;
 
 import 'package:flutter/services.dart';
@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:knowtrace_app/api/generated/api.dart' show AnnotationResult;
 import 'package:knowtrace_app/features/annotations/panel.dart';
+import 'package:knowtrace_app/features/editor/editor_toolbar.dart';
 import 'package:knowtrace_app/ui/ios/ios_reading.dart';
 
 import 'ios_preview.dart';
@@ -41,7 +42,90 @@ class _ComposerNotes extends PreviewNotes {
   }
 }
 
+/// 模拟支持 UIKit 按钮的引擎，用例结束后恢复 Cupertino 兼容路径。
+void _enableNativeButtons(WidgetTester tester) {
+  final messenger = tester.binding.defaultBinaryMessenger;
+  const tabs = MethodChannel('knowtrace/tabs');
+  addTearDown(() {
+    messenger.setMockMethodCallHandler(tabs, null);
+    messenger.setMockMethodCallHandler(SystemChannels.platform_views, null);
+  });
+  messenger.setMockMethodCallHandler(tabs, (call) async => true);
+  messenger.setMockMethodCallHandler(
+    SystemChannels.platform_views,
+    (call) async => null,
+  );
+}
+
+/// 核对交给 UIKit 的实际视图尺寸和图标字号，避免用底板尺寸替代点击区域。
+Map<Object?, Object?> _iconParams(WidgetTester tester, Finder button) {
+  final view = find.descendant(of: button, matching: find.byType(UiKitView));
+  expect(tester.getSize(view), const Size.square(44));
+  final params =
+      tester.widget<UiKitView>(view).creationParams as Map<Object?, Object?>;
+  expect(params['symbolSize'], 16);
+  return params;
+}
+
 void main() {
+  testWidgets('原生顶栏返回、预览和提交均无背景，只有提交使用主题主色', (tester) async {
+    _enableNativeButtons(tester);
+    final theme = ThemeData(platform: TargetPlatform.iOS);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: theme,
+        home: Builder(
+          builder: (context) => Scaffold(
+            appBar: editorBar(
+              context,
+              preview: false,
+              onBack: () {},
+              onPreview: () {},
+              onSubmit: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (final key in ['ios-back', 'editor-preview', 'editor-submit']) {
+      final params = _iconParams(tester, find.byKey(Key(key)));
+      expect(params['plain'], isTrue);
+      expect(params.containsKey('diameter'), isFalse);
+      final colors = theme.colorScheme;
+      final color = key == 'editor-submit' ? colors.primary : colors.onSurface;
+      expect(params['color'], color.toARGB32());
+    }
+  });
+
+  testWidgets('深色批注页同步图标无背景，翻页仍保留玻璃底板', (tester) async {
+    _enableNativeButtons(tester);
+    final service = previewService();
+    final notes = PreviewNotes(service);
+    addTearDown(service.client.close);
+    addTearDown(notes.dispose);
+    final theme = ThemeData(
+      platform: TargetPlatform.iOS,
+      brightness: Brightness.dark,
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: theme,
+        home: NotePanel(notes: notes),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final sync = _iconParams(tester, find.byTooltip('同步'));
+    expect(sync['plain'], isTrue);
+    expect(sync.containsKey('diameter'), isFalse);
+    expect(sync['color'], theme.colorScheme.onSurface.toARGB32());
+    for (final label in ['上一页', '下一页']) {
+      final pager = _iconParams(tester, find.byTooltip(label));
+      expect(pager['plain'], isNot(true));
+      expect(pager['diameter'], 32);
+    }
+  });
+
   for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
     testWidgets('$platform 长列表滚动与短列表翻页后，分页器都贴在底栏上方', (tester) async {
       final service = previewService();
@@ -136,6 +220,8 @@ void main() {
           ByteData.sublistView(call.arguments['params'] as Uint8List),
         ) as Map;
         buttons[args['identifier'] as String] = call.arguments['id'] as int;
+        expect(args.containsKey('diameter'), isFalse);
+        expect(args.containsKey('symbolSize'), isFalse);
         expect(args['primary'], args['identifier'] == 'note-save');
       }
       return null;
