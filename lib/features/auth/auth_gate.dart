@@ -14,6 +14,7 @@ import '../../core/connection.dart';
 import '../../ui/launch.dart';
 import '../../ui/ios/ios_auth.dart';
 import '../../ui/android/android_theme.dart';
+import '../../ui/android/login_fields.dart';
 import '../../ui/connection_frame.dart';
 import '../about/about.dart';
 import '../connection/confirm.dart';
@@ -369,32 +370,13 @@ class _AuthGateState extends State<AuthGate> {
                         ),
                         onSubmitted: (_) => submit(),
                       )
-                    else ...[
-                      TextField(
-                        key: const Key('username'),
-                        controller: user,
+                    else
+                      AndroidLoginFields(
+                        username: user,
+                        password: password,
                         enabled: !busy,
-                        decoration: const InputDecoration(
-                          labelText: '用户名',
-                          prefixIcon: Icon(Icons.person_outline),
-                        ),
-                        textInputAction: TextInputAction.next,
+                        onSubmit: submit,
                       ),
-                      const SizedBox(height: 16),
-                      TextField(
-                        key: const Key('password'),
-                        controller: password,
-                        enabled: !busy,
-                        obscureText: true,
-                        enableSuggestions: false,
-                        autocorrect: false,
-                        decoration: const InputDecoration(
-                          labelText: '密码',
-                          prefixIcon: Icon(Icons.lock_outline),
-                        ),
-                        onSubmitted: (_) => submit(),
-                      ),
-                    ],
                     if (error != null)
                       Padding(
                         padding: const EdgeInsets.only(top: 16),
